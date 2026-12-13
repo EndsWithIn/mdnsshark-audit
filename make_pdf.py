@@ -249,6 +249,20 @@ def main():
          "analyses in checks/, guards in tests/, with a README."),
         ("Verified the summary", "The front page's own figures are checked "
          "against the capture, and a test proves a doctored figure is caught."),
+        ("Confirmed the ad host from its own records", "The SNI only named "
+         "d.amoad.com. The address itself was then looked up: no PTR, the "
+         "A record still pointing at it, JPNIC block 202.241.206.128/25 "
+         "(JUPITER, JP), AS4694 IDC Frontier in Tokyo. Two independent "
+         "sources now agree."),
+        ("Made that identity checkable", "The lookup is saved in "
+         "checks/ip_identity.json; check --all compares HISTORY.md, "
+         "FINDINGS.md and NEXT-STEPS.md against it, and six proofs show a "
+         "doctored document or a self-contradicting record is caught."),
+        ("Wrote NEXT-STEPS.md", "The open threads only - the missing pcap, "
+         "what is deliberately out of reach, and the one experiment this "
+         "project cannot run itself."),
+        ("Published the repository", "Pushed to GitHub as "
+         "EndsWithIn/mdnsshark-audit, public, with the capture included."),
     ]
     for title, body in tasks:
         d.text(title, 10.5, "F2", indent=0, gap=0)
@@ -293,6 +307,9 @@ def main():
         "The first findings check matched literal text rather than comparing "
         "numbers, so it could not catch a wrong figure. Rewritten; a test now "
         "confirms each doctored figure is reported as a wrong number.",
+        "The catch-up PDF kept quoting '30 checks' and named none of the newer "
+        "ones, long after the count was 35. The check list is described from "
+        "the groups that actually run, not from memory.",
     ]:
         d.bullet(t)
     d.text("", gap=2)
