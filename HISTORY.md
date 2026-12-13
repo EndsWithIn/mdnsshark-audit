@@ -132,6 +132,33 @@ mapping warm by themselves; that is why nothing needs an explicit keep-alive.
 
 Other: port 853 (DoT) ×2 flows, port 993 (IMAP) ×2 flows, the only non-443 TCP.
 
+## GPS / satellite audit
+
+There is no GNSS data here and there cannot be: an IP capture carries no fix,
+no NMEA sentence, no satellite constellation state. The only evidence a capture
+can give is *whether the device talked to Apple's location service*, and that
+it did.
+
+Hosts recovered from the packet bytes (all from 100.64.0.1):
+
+| host | meaning |
+|---|---|
+| configuration.ls.apple.com | location-service config fetch |
+| gsp-ssl.ls.apple.com | general GSP endpoint |
+| gsp64-ssl.ls.apple.com | GSP tile/cell request endpoint |
+| gsp57-ssl-background.ls.apple.com | GSP **background** endpoint |
+| gspe19-ssl.ls.apple.com, gspe19-2-ssl.ls.apple.com, gspe35-ssl.ls.apple.com | GSP edge servers |
+
+So: the device performed the standard iOS location bootstrap — config, then
+GSP lookups, including a *background* endpoint, which is what wakes location
+delivery while the app is not in front. All of it is TLS; the coordinates,
+cell IDs and Wi-Fi BSSID lists went over those connections and are not
+recoverable from this capture (0 decrypted requests, as the meta says).
+
+The `mcc` / `mnc` / `gps` string hits in the earlier grep were ciphertext
+coincidence inside QUIC records (e.g. `McCCZ`, `y4MCCqt`) — not protocol text.
+Nothing in this file localises you; only the host list does.
+
 ## Capture log (auto)
 
 Written by logcapture.py; one entry per capture, newest last.
