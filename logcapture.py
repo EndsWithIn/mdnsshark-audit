@@ -247,6 +247,7 @@ def summarise(path):
     s = collections.Counter()
     streams = collections.defaultdict(
         lambda: {"chunks": [], "peer": None, "start": None})
+    syns = collections.defaultdict(list)      # (src, dst) -> [SYN times]
     talkers = collections.Counter()
     peers = collections.defaultdict(set)
     ports = collections.Counter()
@@ -352,6 +353,9 @@ def summarise(path):
                 st["peer"] = dst
                 if st["start"] is None:
                     st["start"] = ts
+            # remember every connection attempt, for the cadence check
+            if (flags & 0x02) and not (flags & 0x10):
+                syns[(src, dst)].append(ts)
         elif sport_proto == 1:
             s["icmp"] += 1
         elif sport_proto == 58:
@@ -380,6 +384,9 @@ def summarise(path):
     s["tls_connections"] = sum(sni.values())
     s["tls_unresolved"] = unresolved
 
+    beacon = _beacons(syns, sni, sni_start, sni_peer)
+    s["beacons"] = len(beacon)
+
     s["img_bytes"] = 0
     return {
         "path": os.path.basename(path),
@@ -389,7 +396,57 @@ def summarise(path):
         "dns": dns, "mdns": mdns, "ttl": ttl, "remote": remote_bytes,
         "linktypes": linktypes, "mtu": mtu,
         "sni": sni, "sni_peer": sni_peer, "sni_start": sni_start,
+        "beacons": beacon,
     }
+
+
+def _beacons(syns, sni, sni_start, sni_peer=None):
+    """Peers the device reconnects to on a regular clock, and how close to that
+    clock it kept. A mobile ad or analytics SDK is the usual cause."""
+    # a stream's SNI belongs to the connection whose SYN came just before it,
+    # so match on peer and time rather than on the timestamp being equal
+    by_peer = collections.defaultdict(list)
+    for name, start in sni_start.items():
+        peer = sni_peer.get(name)
+        if start is not None and peer:
+            by_peer[peer].append((start, name))
+
+    def host_for(peer, when):
+        best, best_gap = None, 3.0
+        for start, name in by_peer.get(peer, ()):
+            gap = when - start
+            if -3.0 <= gap <= best_gap:
+                best, best_gap = name, abs(gap)
+        return best
+
+    out = []
+    for (src, dst), stamps in syns.items():
+        if len(stamps) < 4:
+            continue
+        stamps.sort()
+        gaps = [b - a for a, b in zip(stamps, stamps[1:])]
+        if not gaps:
+            continue
+        med = sorted(gaps)[len(gaps) // 2]
+        # sub-second gaps are parallel connection attempts or retries, not a clock
+        if med < 2.0 or stamps[-1] - stamps[0] < 10.0:
+            continue
+        near = [g for g in gaps if abs(g - med) <= max(1.0, med * 0.25)]
+        share = len(near) / len(gaps)
+        if share < 0.6:
+            continue
+        out.append({
+            "peer": dst,
+            "host": host_for(dst, stamps[0]) or host_for(dst, stamps[len(stamps) // 2]),
+            "attempts": len(stamps),
+            "interval": med,
+            "spread": (max(near) - min(near)) if len(near) > 1 else 0.0,
+            "regularity": share,
+            "first": stamps[0],
+            "last": stamps[-1],
+        })
+    out.sort(key=lambda b: -b["attempts"] * b["regularity"])
+    return out
 
 
 import re as _re
@@ -456,6 +513,17 @@ def render(summary, meta=None):
                      s.get("tls_unresolved", 0)))
         L.append("  " + ", ".join("%s ×%d" % (h, c) for h, c in top) +
                  (" (+%d more)" % (len(sni) - len(top)) if len(sni) > len(top) else ""))
+
+    beacons = summary.get("beacons") or []
+    if beacons:
+        L.append("- reconnection cadence (≥4 attempts on a steady clock):")
+        for b in beacons[:8]:
+            L.append("  - %s%s: %d attempts every %.1fs ±%.1fs over %.0fs (%.0f%% on-clock)" % (
+                b["peer"], (" / " + b["host"]) if b["host"] else " (no SNI)",
+                b["attempts"], b["interval"], b["spread"] / 2,
+                b["last"] - b["first"], 100 * b["regularity"]))
+    else:
+        L.append("- reconnection cadence: none — no peer is re-dialled on a fixed clock")
 
     integ = []
     if s.get("v4_csum_ok") or s.get("v4_csum_bad"):
@@ -585,12 +653,33 @@ def main(argv):
         return 0
 
     text = open(HISTORY).read() if os.path.exists(HISTORY) else "# mDNSShark capture log\n"
+    note = ("Written by logcapture.py; one entry per capture. Re-running for a "
+            "capture replaces its entry; it never appends a second copy.\n")
     if MARK not in text:
-        text = text.rstrip() + "\n\n" + MARK + "\n\n" \
-            "Written by logcapture.py; one entry per capture, newest last.\n"
-    block = "\n\n".join(entries)
-    text = text.rstrip() + "\n\n" + block + "\n"
-    open(HISTORY, "w").write(text)
+        text = text.rstrip() + "\n\n" + MARK + "\n\n" + note
+    # split the auto section into per-capture entries, so a re-logged capture
+    # replaces its own entry instead of piling up beside it
+    head = text.partition(MARK)[0].rstrip() + "\n\n" + MARK + "\n\n" + note
+    after = text.partition(MARK)[2]
+    body = after.split("\n\n", 2)[-1] if "\n\n" in after else ""
+    existing, order = {}, []
+    for chunk in body.split("\n### "):
+        chunk = chunk.strip()
+        if not chunk:
+            continue
+        if not chunk.startswith("### "):
+            chunk = "### " + chunk
+        title = chunk.split("\n", 1)[0]
+        if title not in existing:
+            order.append(title)
+        existing[title] = chunk + "\n"
+    for e in entries:
+        title = e.split("\n", 1)[0]
+        if title not in existing:
+            order.append(title)
+        existing[title] = e + "\n"
+    open(HISTORY, "w").write(
+        head + "\n" + "\n".join(existing[t] for t in order).rstrip() + "\n")
     json.dump(ledger, open(LEDGER, "w"), indent=2, sort_keys=True)
     print("logged %d capture(s): %s" % (len(logged), ", ".join(logged)))
     if skipped:
