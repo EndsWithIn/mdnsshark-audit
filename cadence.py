@@ -128,9 +128,17 @@ def main(argv):
     else:
         paths = [os.path.join(ROOT, n) for n in sorted(os.listdir(ROOT))
                  if n.lower().endswith((".pcap", ".pcapng", ".cap"))]
+    keep = []
+    for p in paths:
+        if p.lower().endswith(".json"):
+            print("== %s\n   metadata only, no packets to test — nothing to do" %
+                  os.path.basename(p))
+            continue
+        keep.append(p)
+    paths = keep
     if not paths:
         print("no capture found")
-        return 1
+        return 1 if not keep else 0
 
     for path in paths:
         found, quiet = scan(path, verbose)
