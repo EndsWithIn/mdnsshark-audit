@@ -159,6 +159,37 @@ The `mcc` / `mnc` / `gps` string hits in the earlier grep were ciphertext
 coincidence inside QUIC records (e.g. `McCCZ`, `y4MCCqt`) — not protocol text.
 Nothing in this file localises you; only the host list does.
 
+## Full port audit
+
+140 TCP ports, 207 UDP ports, 0 fragments, 0 non-IP frames.
+
+**Listening surface: none.** Zero bare SYNs arrive at the device; all 137 SYNs
+leave from it. So every port on the second half of these tables is an *ephemeral
+source port the device chose*, not a service you expose. Nothing on your phone
+is reachable from outside — consistent with the CGNAT address.
+
+Only five privileged ports are in play at all:
+
+| port | proto | role |
+|---|---|---|
+| 443 | TCP+UDP | 15,904 TCP / 59,908 UDP — the entire real workload |
+| 853 | TCP | DNS-over-TLS, 2 flows, 50 pkts, closed cleanly |
+| 993 | TCP | IMAP over TLS, 2 flows, 213 pkts — a mail account polls |
+| 53 | UDP | plain DNS, 58 pkts |
+| 5353 | UDP | mDNS, 300 pkts (150 queries + 150 of the device's own) |
+
+Plus 123/UDP (NTP, 6 pkts) and one 1900/UDP SSDP packet to 239.255.255.250.
+
+Ephemeral range in use: 49,225–65,480 (TCP) and 49,431–65,480 (UDP) — the
+standard Darwin range, ~330 distinct ports, i.e. 137 TCP connections and ~200
+QUIC sessions over 612 s. RSTs appear on 120 TCP flows, all normal
+teardown/reuse rather than refusals: the 88-byte 3-packet flows are SYN,
+SYN-ACK, RST — connection opened, nothing asked, closed.
+
+One oddity worth a name: **202.241.206.201:443 took 16 SYNs**, more than any
+other peer, yet never appeared in the DNS list. Unidentified then, and it is the
+single heaviest connect target in the capture.
+
 ## Capture log (auto)
 
 Written by logcapture.py; one entry per capture, newest last.
