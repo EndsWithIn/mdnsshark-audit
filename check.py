@@ -301,7 +301,7 @@ def check_identity():
            "%s -> %s" % (host, fwd))
 
     docs = {}
-    for name in ("HISTORY.md", "FINDINGS.md"):
+    for name in ("HISTORY.md", "FINDINGS.md", "NEXT-STEPS.md"):
         path = os.path.join(ROOT, name)
         docs[name] = open(path).read() if os.path.exists(path) else ""
         if not docs[name]:
@@ -313,6 +313,8 @@ def check_identity():
                        ("asn", asn), ("holder", holder.split()[0])],
         "FINDINGS.md": [("address", ip), ("hostname", host),
                         ("asn", asn), ("holder", holder.split()[0])],
+        "NEXT-STEPS.md": [("address", ip), ("hostname", host),
+                          ("asn", asn), ("holder", holder.split()[0])],
     }
     for name, text in docs.items():
         if not text:

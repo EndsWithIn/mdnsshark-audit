@@ -4,6 +4,8 @@ Analysis of the mDNSShark captures, and the scripts that produced it.
 
 - **`FINDINGS.md`** — the one-page answer. Start here.
 - `HISTORY.md` — the working log, with the evidence behind each claim.
+- `NEXT-STEPS.md` — what is still open, and what is deliberately out of reach.
+- `mDNSShark-catch-up.pdf` — the same story as a PDF, for reading offline.
 
 **Is everything still true?**
 
@@ -40,6 +42,8 @@ Root — the things you run or read:
 | `cadence.py` | standalone reconnection-cadence check, prints only |
 | `check.py` | runs every check in one go (`python -m check`) |
 | `verify_history.py` | re-parses each capture, flags figures the log gets wrong |
+| `NEXT-STEPS.md` | open threads only: the missing pcap, and what not to expect |
+| `make_pdf.py` | builds `mDNSShark-catch-up.pdf` from the documents |
 | `mDNSShark-*.pcap`, `-meta.json` | the captures and their metadata |
 
 `tests/` — the checks that guard the analysis:

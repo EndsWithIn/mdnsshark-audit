@@ -281,11 +281,11 @@ def main():
 
     d.h2("How to re-verify everything")
     d.text("python -m check --all", 10.5, "F2", indent=10, gap=0)
-    d.para("Runs 30 checks: detector tests against synthetic captures, a "
+    d.para("Runs 35 checks: detector tests against synthetic captures, a "
            "re-audit of each capture, a record-count and start-time comparison "
            "against the metadata, a duplicate-entry check, a comparison of "
            "every figure in HISTORY.md with a fresh parse, the figures quoted "
-           "on the findings page, and both documents' naming of the ad host "
+           "on the findings page, and all three documents' naming of the ad host "
            "against its recorded registry identity. Read-only and offline. "
            "Prints 'all clear' only when everything agrees.", indent=10)
     d.text("", gap=2)
@@ -295,6 +295,7 @@ def main():
         ("FINDINGS.md", "one-page answer"),
         ("HISTORY.md", "working log with the evidence for each claim"),
         ("README.md", "layout and commands"),
+        ("NEXT-STEPS.md", "the same open threads, without the PDF"),
         ("check.py", "runs every check"),
         ("cadence.py", "what is reconnecting, on any capture"),
         ("logcapture.py", "logs a new capture into HISTORY.md"),
