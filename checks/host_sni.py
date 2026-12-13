@@ -2,7 +2,7 @@
 SNI out of it. The hello is 1,533 bytes and spans segments, so it has to be
 stitched before the Server Name extension can be read."""
 import collections, os, struct, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from logcapture import frames, _ip_at
 
 TARGET = "202.241.206.201"

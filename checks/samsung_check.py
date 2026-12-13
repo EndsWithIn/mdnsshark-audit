@@ -2,7 +2,7 @@
 capture: Samsung/Tizen/AllShare/SmartThings/DLNA names in mDNS and payloads,
 and Apple continuity services that a non-Apple device would have to use."""
 import re, os, collections, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from logcapture import frames, _ip_at
 
 SAMSUNG = re.compile(rb"(?i)(samsung|tizen|allshare|smartthings|smp-\w+|sm-[a-z]\d{3}"

@@ -6,7 +6,7 @@ import statistics
 import struct
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from logcapture import frames, _ip_at
 
 TCP = collections.defaultdict(lambda: {"ts": [], "ka": [], "bytes": 0, "pkts": 0,

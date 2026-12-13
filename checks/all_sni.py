@@ -2,7 +2,7 @@
 reported 0 SNI because it only looked inside single segments; hellos here are
 1.5 KB and always span several. This is the real host list."""
 import collections, os, struct, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from logcapture import frames, _ip_at
 
 

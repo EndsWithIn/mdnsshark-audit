@@ -2,7 +2,7 @@
 what shared the wire with it, and whether its traffic pattern is SNI-carrying
 or something else."""
 import collections, os, struct, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from logcapture import frames, _ip_at
 
 TARGET = "202.241.206.201"

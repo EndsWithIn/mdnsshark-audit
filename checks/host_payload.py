@@ -1,7 +1,7 @@
 """Identify the protocol on 202.241.206.201:443 — dump the first payload of
 each connection and test for a TLS ClientHello / SNI."""
 import os, struct, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from logcapture import frames, _ip_at
 
 TARGET = "202.241.206.201"

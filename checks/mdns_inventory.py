@@ -2,7 +2,7 @@
 (devices actually present). Instance names that appear only as a query and
 never in an answer response are not evidence of a device."""
 import collections, struct, os, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from logcapture import frames, _ip_at, _dns_names
 
 queries = collections.Counter()

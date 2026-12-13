@@ -2,7 +2,7 @@
 of the thousands of ACKs following data. Keep only empty ACKs with no neighbour
 within 1 s, then test the remaining stamps for a period."""
 import collections, os, struct, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from logcapture import frames, _ip_at
 
 flows = collections.defaultdict(list)   # key -> [(ts, dir, flags, plen, tot)]

@@ -2,7 +2,7 @@
 mDNS service types, and any cleartext HTTP or TLS SNI we can recover."""
 import collections, json, os, re, struct, sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from logcapture import frames, _ip_at, _dns_names, _v6, _v4
 
 WANT = re.compile(

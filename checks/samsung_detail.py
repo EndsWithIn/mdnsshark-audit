@@ -1,6 +1,6 @@
 """Where exactly does _samsungmsf appear, and is it a question or a record?"""
 import os, struct, sys, collections
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from logcapture import frames, _ip_at
 
 for path in sorted(f for f in os.listdir(".") if f.endswith(".pcap")):

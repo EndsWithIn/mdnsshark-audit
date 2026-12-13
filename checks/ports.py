@@ -2,7 +2,7 @@
 what kind of traffic it carried, and — for TCP — whether the connection was
 accepted, refused or ignored."""
 import collections, os, socket, struct, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from logcapture import frames, _ip_at
 
 tcp = collections.defaultdict(lambda: {"pkts": 0, "bytes": 0, "syn": 0, "synack": 0,

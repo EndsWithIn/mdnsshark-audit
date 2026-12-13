@@ -1,7 +1,7 @@
 """Is anything actually offered *to* this device? Look for SYNs that arrive
 rather than leave, and for peers that are not answering one of our own ports."""
 import collections, os, struct, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from logcapture import frames, _ip_at
 
 DEVICE = ("100.64.0.1", "192.168.1.78")

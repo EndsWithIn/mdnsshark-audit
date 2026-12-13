@@ -2,7 +2,7 @@
 Location lookups on iOS go to a small, well-known set of Apple hosts, and a
 GNSS fix would show up as traffic to them or as CELL/LAC-ish mDNS entries."""
 import collections, os, re, sys, struct
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from logcapture import frames, _ip_at, _dns_names
 
 LOC = re.compile(rb"(?i)(gs-loc|gsp-ssl|gsp[0-9]|ls\.apple|locationd|lsd\.apple"

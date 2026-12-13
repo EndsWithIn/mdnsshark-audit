@@ -1,7 +1,7 @@
 """Pull the location-services hostnames out cleanly and check what they were:
 a DNS question, an answer, and whether a connection followed."""
 import collections, os, re, struct, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from logcapture import frames, _ip_at
 
 HOST = re.compile(rb"(?i)([a-z0-9][a-z0-9.-]{2,60}\.(?:ls|ls2|ls3|gsp|iphone-ld|gs-loc"
