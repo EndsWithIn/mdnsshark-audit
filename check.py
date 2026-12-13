@@ -1,0 +1,146 @@
+"""Every check this project has, behind one command.
+
+    python -m check              # detector tests + cadence over every capture
+    python -m check --all        # also re-audit each capture (slow, read-only)
+    python -m check --capture f.pcap
+
+Nothing here writes to HISTORY.md or the ledger: this is a check, not a log.
+Exit status is 0 only when every check passed.
+"""
+import glob
+import os
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ROOT)
+
+import cadence          # noqa: E402
+import logcapture       # noqa: E402
+import test_cadence     # noqa: E402
+
+OK, BAD = "pass", "FAIL"
+results = []
+
+
+def record(section, name, ok, detail=""):
+    results.append((section, name, ok, detail))
+    print("  [%s] %-34s %s" % (OK if ok else BAD, name, detail))
+
+
+def captures(explicit=None):
+    if explicit:
+        return [p if os.path.isabs(p) else os.path.join(ROOT, p) for p in explicit]
+    out = []
+    for pat in ("*.pcap", "*.pcapng", "*.cap"):
+        out += glob.glob(os.path.join(ROOT, pat))
+    return sorted(out)
+
+
+def check_detector():
+    """The cadence thresholds, against synthetic captures with known answers."""
+    print("\n== detector tests (synthetic captures)")
+    cases = [
+        ("handover session keeps only the real timer",
+         test_cadence.handover_session(), ["203.0.113.10"]),
+        ("AmoAd-style 10.9s jitter is caught",
+         test_cadence.real_timer_with_jitter(), ["202.241.206.201"]),
+        ("two distant connections are not a clock",
+         [test_cadence.pkt(test_cadence.BASE + i * 17.3, test_cadence.TUN,
+                           "203.0.113.40", 53000 + i, flags=0x02)
+          for i in range(2)], []),
+    ]
+    for name, recs, expect in cases:
+        path = os.path.join(ROOT, "_check_tmp.pcap")
+        try:
+            test_cadence.write_pcap(path, recs)
+            found, _q = cadence.scan(path)
+            got = sorted(b["peer"] for b in found)
+            record("detector", name, got == sorted(expect),
+                   "detected %s" % (", ".join(got) if got else "nothing"))
+        finally:
+            if os.path.exists(path):
+                os.remove(path)
+
+
+def check_captures(paths, deep=False):
+    print("\n== captures")
+    real = [p for p in paths if not p.lower().endswith(".json")]
+    metas = [p for p in paths if p.lower().endswith(".json")]
+    for p in metas:
+        print("  [skip] %-34s metadata only, no packets" % os.path.basename(p))
+    if not real:
+        print("  [skip] no pcap in the project to check")
+        return
+    for p in real:
+        name = os.path.basename(p)
+        t0 = time.time()
+        try:
+            found, _quiet = cadence.scan(p)
+        except Exception as e:                       # unreadable file is a failure
+            record("captures", name, False, "cannot scan: %r" % (e,))
+            continue
+        detail = ("%d clock%s%s, %.1fs" % (
+            len(found), "" if len(found) == 1 else "s",
+            (": " + ", ".join(b["host"] or b["peer"] for b in found)) if found else "",
+            time.time() - t0))
+        record("captures", name + " cadence", True, detail)
+        if deep:
+            t0 = time.time()
+            try:
+                s = logcapture.summarise(p)["stats"]
+                record("captures", name + " audit", True,
+                       "%s frames, %s tls hosts, bad csums %s (%.1fs)" % (
+                           logcapture._n(s["frames"]), s.get("tls_hosts", 0),
+                           logcapture._n(s.get("v4_csum_bad", 0)), time.time() - t0))
+            except Exception as e:
+                record("captures", name + " audit", False, "cannot audit: %r" % (e,))
+
+
+def check_history():
+    """The log should not hold duplicate entries for one capture."""
+    print("\n== history")
+    path = os.path.join(ROOT, "HISTORY.md")
+    if not os.path.exists(path):
+        record("history", "HISTORY.md exists", False, "missing")
+        return
+    text = open(path).read()
+    if logcapture.MARK not in text:
+        record("history", "auto section present", False, "no %r" % logcapture.MARK)
+        return
+    body = text.partition(logcapture.MARK)[2]
+    titles = [ln for ln in body.splitlines() if ln.startswith("### ")]
+    dupes = {t for t in titles if titles.count(t) > 1}
+    record("history", "no duplicate capture entries", not dupes,
+           "duplicates: %s" % sorted(dupes) if dupes else "%d entries" % len(titles))
+    # a pcap present should have an entry
+    for p in captures():
+        base = os.path.basename(p)
+        record("history", "logged: " + base, base in body,
+               "" if base in body else "capture has no entry")
+
+
+def main(argv):
+    args = argv[1:]
+    deep = "--all" in args
+    explicit = [a for a in args if not a.startswith("-") and a != "python"]
+    paths = captures(explicit) if explicit else captures()
+    if explicit and not paths:
+        print("nothing matched: %s" % " ".join(explicit))
+        return 2
+    print("mDNSShark audit checks — %s" % ROOT)
+    check_detector()
+    check_captures(paths, deep=deep)
+    check_history()
+    failed = [r for r in results if not r[2]]
+    print("\n%d checks, %d failed" % (len(results), len(failed)))
+    if failed:
+        for section, name, _ok, detail in failed:
+            print("  FAIL %s / %s %s" % (section, name, detail))
+        return 1
+    print("all clear")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
