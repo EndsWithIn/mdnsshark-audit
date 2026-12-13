@@ -2,6 +2,10 @@
 
 Analysis of the mDNSShark captures, and the scripts that produced it.
 
+**Remote:** https://github.com/EndsWithIn/mdnsshark-audit — public, branch `main`,
+`git@github.com:EndsWithIn/mdnsshark-audit.git`. Everything in this directory is
+there, including the 55.7 MB capture.
+
 - **`FINDINGS.md`** — the one-page answer. Start here.
 - `HISTORY.md` — the working log, with the evidence behind each claim.
 - `NEXT-STEPS.md` — what is still open, and what is deliberately out of reach.
