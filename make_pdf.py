@@ -299,13 +299,20 @@ def main():
 
     d.h2("How to re-verify everything")
     d.text("python -m check --all", 10.5, "F2", indent=10, gap=0)
-    d.para("Runs 35 checks: detector tests against synthetic captures, a "
-           "re-audit of each capture, a record-count and start-time comparison "
-           "against the metadata, a duplicate-entry check, a comparison of "
-           "every figure in HISTORY.md with a fresh parse, the figures quoted "
-           "on the findings page, and all three documents' naming of the ad host "
-           "against its recorded registry identity. Read-only and offline. "
-           "Prints 'all clear' only when everything agrees.", indent=10)
+    d.para("Runs 35 checks in seven groups. Detector tests: three synthetic "
+           "captures, one that must trigger and two that must not. Captures: a "
+           "re-audit of each, plus its record count and start time against the "
+           "metadata. History: one entry per capture, no duplicates, no stale "
+           "metadata-only entry. History figures: every number quoted in "
+           "HISTORY.md compared with a fresh parse. Findings page: the five "
+           "figures quoted there (packets, span, size, host count, IPv4 ID "
+           "count). Host identity: all three documents - HISTORY.md, "
+           "FINDINGS.md and NEXT-STEPS.md - naming the ad host's address, "
+           "hostname, registry block, ASN and holder, and no longer calling it "
+           "unidentified. Identity guards: six proofs that doctor the documents "
+           "and the saved record in turn, confirm each drift is caught, and "
+           "restore every file byte for byte. Read-only and offline. Prints "
+           "'all clear' only when everything agrees.", indent=10)
     d.text("", gap=2)
 
     d.h2("Where things are")
