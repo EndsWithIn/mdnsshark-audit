@@ -1,0 +1,69 @@
+{
+  "totalPackets" : 9788,
+  "disclaimer" : "Inbound TCP packets are stream-proxied. Payload bytes are accurate. TCP sequence numbers and window sizes are approximate. mDNS frames come from a multicast listener, not a wire capture: payload, addresses, ports, TTL\/hop limit and TOS\/traffic class are from the wire; IPv4 identification (0), flags (DF), IPv6 flow label (0), and both checksums (recomputed) are synthesized; there is no link-layer header.",
+  "mdnsListener" : {
+    "listenAddresses" : [
+      "[ff02::fb]:5353"
+    ],
+    "droppedUnbuildable" : 0,
+    "controlTruncatedFrames" : 0,
+    "interfaceChanges" : 1,
+    "interfaceMismatchFrames" : 0,
+    "status" : "unavailable: no IPv4 address on llw0",
+    "droppedTruncated" : 0,
+    "frames" : 8,
+    "tosSource" : "received",
+    "interfaceName" : "llw0",
+    "interfaces" : [
+      {
+        "functionalType" : "wifiInfra",
+        "name" : "en0",
+        "status" : "removed (interface went away)",
+        "frames" : 8,
+        "index" : 27,
+        "ipv4Frames" : 4,
+        "ipv6Status" : "removed (interface went away)",
+        "ipv6Frames" : 4
+      },
+      {
+        "ipv6Frames" : 0,
+        "status" : "unavailable: no IPv4 address on llw0",
+        "functionalType" : "wifiInfra",
+        "name" : "llw0",
+        "ipv6Status" : "listening on llw0 (ifindex 32)",
+        "frames" : 0,
+        "index" : 32,
+        "ipv4Frames" : 0
+      }
+    ],
+    "wallclockFallbackFrames" : 0,
+    "ttlSource" : "received",
+    "ownAddressRefreshes" : 37,
+    "timestampSource" : "kernel",
+    "framesReceived" : 8,
+    "synthesizedFields" : [
+      "ipv4.identification",
+      "ipv4.flags",
+      "ipv6.flowLabel",
+      "ipv4.headerChecksum",
+      "udp.checksum",
+      "linkLayerHeader"
+    ],
+    "ownFrames" : 8,
+    "truncatedFrames" : 0,
+    "interfaceIndex" : 32,
+    "ipv6Frames" : 4,
+    "ttlFallbackFrames" : 0,
+    "ipv6Status" : "listening on llw0 (ifindex 32)",
+    "ipv4Frames" : 4,
+    "droppedUndecodable" : 0
+  },
+  "clampedTimestamps" : 5,
+  "decryptedRequests" : 0,
+  "reconstructedPackets" : 1041,
+  "lanRouteStatus" : "not attempted (includeAllNetworksInCapture off)",
+  "rawPackets" : 8747,
+  "captureStart" : "2026-12-13T18:49:01Z",
+  "deviceWiFiIP" : "",
+  "tunnelIP" : "100.64.0.1"
+}

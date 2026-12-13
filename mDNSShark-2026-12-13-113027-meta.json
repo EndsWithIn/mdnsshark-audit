@@ -1,0 +1,70 @@
+{
+  "deviceWiFiIP" : "",
+  "totalPackets" : 76452,
+  "decryptedRequests" : 0,
+  "captureStart" : "2026-12-13T19:30:27Z",
+  "clampedTimestamps" : 77,
+  "lanRouteStatus" : "not attempted (includeAllNetworksInCapture off)",
+  "disclaimer" : "Inbound TCP packets are stream-proxied. Payload bytes are accurate. TCP sequence numbers and window sizes are approximate. mDNS frames come from a multicast listener, not a wire capture: payload, addresses, ports, TTL\/hop limit and TOS\/traffic class are from the wire; IPv4 identification (0), flags (DF), IPv6 flow label (0), and both checksums (recomputed) are synthesized; there is no link-layer header.",
+  "rawPackets" : 67813,
+  "reconstructedPackets" : 8639,
+  "mdnsListener" : {
+    "interfaceIndex" : 27,
+    "ipv6Status" : "listening on en0 (ifindex 27)",
+    "interfaces" : [
+      {
+        "ipv4Frames" : 75,
+        "ipv6Frames" : 75,
+        "frames" : 150,
+        "ipv6Status" : "listening on en0 (ifindex 27)",
+        "index" : 27,
+        "name" : "en0",
+        "functionalType" : "wifiInfra",
+        "status" : "listening on en0 (ifindex 27)"
+      },
+      {
+        "ipv4Frames" : 0,
+        "frames" : 0,
+        "ipv6Frames" : 0,
+        "ipv6Status" : "listening on llw0 (ifindex 32)",
+        "name" : "llw0",
+        "functionalType" : "wifiInfra",
+        "status" : "unavailable: no IPv4 address on llw0",
+        "index" : 32
+      }
+    ],
+    "ipv6Frames" : 75,
+    "status" : "listening on en0 (ifindex 27)",
+    "framesReceived" : 150,
+    "truncatedFrames" : 0,
+    "interfaceChanges" : 0,
+    "ttlSource" : "received",
+    "interfaceMismatchFrames" : 0,
+    "droppedUnbuildable" : 0,
+    "controlTruncatedFrames" : 0,
+    "ipv4Frames" : 75,
+    "droppedTruncated" : 0,
+    "ownFrames" : 150,
+    "wallclockFallbackFrames" : 0,
+    "interfaceName" : "en0",
+    "listenAddresses" : [
+      "224.0.0.251:5353",
+      "[ff02::fb]:5353"
+    ],
+    "frames" : 150,
+    "ttlFallbackFrames" : 0,
+    "tosSource" : "received",
+    "synthesizedFields" : [
+      "ipv4.identification",
+      "ipv4.flags",
+      "ipv6.flowLabel",
+      "ipv4.headerChecksum",
+      "udp.checksum",
+      "linkLayerHeader"
+    ],
+    "ownAddressRefreshes" : 3,
+    "timestampSource" : "kernel",
+    "droppedUndecodable" : 0
+  },
+  "tunnelIP" : "100.64.0.1"
+}

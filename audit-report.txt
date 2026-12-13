@@ -1,0 +1,200 @@
+pcap: mDNSShark-2026-12-13-113027.pcap  55.7 MB  dlt=101 snaplen=65535
+records: 76452 parsed, 0 trailing-broken, header says 76452 packets
+span: 2026-12-13 19:30:27Z -> 2026-12-13 19:40:39Z (612 s)
+bytes on wire: 54.50 MB  mean frame 712 B  max 1500 B
+
+## protocol mix
+  UDP              60123
+  UDP/other        59915
+  QUIC?/UDP443     59908
+  TCP              16167
+  ICMP               162
+  NTP                  6
+  SSDP                 1
+
+## top talkers (by bytes sent)
+  100.64.0.1                                    46.32 MB   46355 pkt   95 peers
+  142.251.45.14                                  2.65 MB    1947 pkt    1 peers
+  17.248.193.31                                  0.63 MB    1174 pkt    1 peers
+  17.253.83.139                                  0.60 MB     421 pkt    1 peers
+  17.248.193.73                                  0.41 MB     701 pkt    1 peers
+  17.248.193.5                                   0.41 MB    5986 pkt    1 peers
+  17.248.193.63                                  0.34 MB    5369 pkt    1 peers
+  17.248.193.22                                  0.32 MB    4539 pkt    1 peers
+  142.251.152.155                                0.31 MB     308 pkt    1 peers
+  17.253.83.140                                  0.26 MB     196 pkt    1 peers
+  17.248.193.20                                  0.19 MB     379 pkt    1 peers
+  8.8.4.4                                        0.17 MB     599 pkt    1 peers
+  202.241.206.201                                0.15 MB     380 pkt    1 peers
+  17.248.193.4                                   0.11 MB    1350 pkt    1 peers
+  17.248.193.71                                  0.11 MB    1565 pkt    1 peers
+
+## internal (private / CGNAT / link-local) addresses seen
+  100.64.0.1                                  46.32 MB  46355 pkt
+  fe80::68:1189:3ae1:1f78                      0.02 MB     75 pkt
+  192.168.1.78                                 0.02 MB     75 pkt
+
+## external destinations
+  UDP  100.64.0.1:61088 -> 17.248.193.63:443    7278
+  UDP  17.248.193.63:443   -> 100.64.0.1:61088  3656
+  UDP  100.64.0.1:52946 -> 17.248.193.5:443    3396
+  UDP  100.64.0.1:61449 -> 17.248.193.63:443    3369
+  UDP  100.64.0.1:54017 -> 17.248.193.71:443    3119
+  TCP  100.64.0.1:61943 -> 17.248.193.22:443    2171
+  TCP  17.248.193.22:443   -> 100.64.0.1:61943  2171
+  UDP  100.64.0.1:55466 -> 17.248.193.5:443    2121
+  UDP  100.64.0.1:52941 -> 17.248.193.2:443    1927
+  TCP  142.251.45.14:443   -> 100.64.0.1:61968  1889
+  UDP  100.64.0.1:63923 -> 17.248.193.55:443    1754
+  UDP  17.248.193.5:443   -> 100.64.0.1:52946  1718
+  UDP  17.248.193.63:443   -> 100.64.0.1:61449  1706
+  UDP  100.64.0.1:52305 -> 17.248.193.5:443    1705
+  UDP  17.248.193.71:443   -> 100.64.0.1:54017  1559
+  TCP  17.248.193.5:443   -> 100.64.0.1:61993  1321
+  TCP  100.64.0.1:61993 -> 17.248.193.5:443    1317
+  TCP  100.64.0.1:61968 -> 142.251.45.14:443    1266
+  UDP  100.64.0.1:60253 -> 17.248.193.22:443    1107
+  UDP  17.248.193.5:443   -> 100.64.0.1:55466  1081
+
+## DNS queries (22 unique)
+  lb.._dns-sd.._udp..0..1..168..192..in-addr..arpa..      PTR   x10
+  mask..apple-dns..net..                                  A     x6
+  _dns..resolver..arpa..                                  SVCB  x4
+  ocsp2..apple..com..                                     HTTPS x2
+  ocsp2..apple..com..                                     A     x2
+  p72-content..icloud..com..                              HTTPS x2
+  p72-content..icloud..com..                              A     x2
+  p71-fmfmobile..icloud..com..                            HTTPS x2
+  p71-fmfmobile..icloud..com..                            A     x2
+  p71-quota..icloud..com..                                HTTPS x2
+  p71-quota..icloud..com..                                A     x2
+  ocsp2..g..aaplimg..com..                                HTTPS x2
+  dns..google..                                           A     x2
+  dns..google..                                           HTTPS x2
+  mask..icloud..com..                                     HTTPS x2
+  mask..icloud..com..                                     A     x2
+  mask..apple-dns..net..                                  HTTPS x2
+  lb.._dns-sd.._udp..0..0..64..100..in-addr..arpa..       PTR   x2
+  b.._dns-sd.._udp..0..1..168..192..in-addr..arpa..       PTR   x2
+  db.._dns-sd.._udp..0..1..168..192..in-addr..arpa..      PTR   x2
+  b.._dns-sd.._udp..0..0..64..100..in-addr..arpa..        PTR   x2
+  db.._dns-sd.._udp..0..0..64..100..in-addr..arpa..       PTR   x2
+
+## mDNS names (264 unique)
+  lb.._dns-sd.._udp..local..                                   x24
+  _services.._dns-sd.._udp..local..                            x18
+  _afpovertcp.._tcp..local...                                  x16
+  _nfs.._tcp..local...                                         x16
+  _airdrop.._tcp..local...                                     x16
+  _airplay.._tcp..local...                                     x16
+  _apple-mobdev2.._tcp..local...                               x16
+  _sleep-proxy.._udp..local...                                 x16
+  _ipp.._tcp..local...                                         x16
+  _ipps.._tcp..local...                                        x16
+  _printer.._tcp..local...                                     x16
+  _scanner.._tcp..local...                                     x16
+  _raop.._tcp..local...                                        x16
+  _dacp.._tcp..local...                                        x16
+  _homekit.._tcp..local...                                     x16
+  _nanoleafapi.._tcp..local...                                 x16
+  _elg.._tcp..local...                                         x16
+  _home-assistant.._tcp..local...                              x16
+  _homeconnect.._tcp..local...                                 x16
+  _bond.._tcp..local...                                        x16
+  _enphase-envoy.._tcp..local...                               x16
+  _dyson_mqtt.._tcp..local...                                  x16
+  _mediaremotetv.._tcp..local...                               x16
+  _home-sharing.._tcp..local...                                x16
+  _amzn-wplay.._tcp..local...                                  x16
+  _linkplay.._tcp..local...                                    x16
+  _musc.._tcp..local...                                        x16
+  _bangolufsen.._tcp..local...                                 x16
+  _uscan.._tcp..local...                                       x16
+  _uscans.._tcp..local...                                      x16
+  _mieleathome.._tcp..local...                                 x16
+  _openevse.._tcp..local...                                    x16
+  _hwenergy.._tcp..local...                                    x16
+  _homewizard.._tcp..local...                                  x16
+  _carplay_ctrl.._tcp..local...                                x16
+  _ssh.._tcp..local...                                         x14
+  _smb.._tcp..local...                                         x14
+  _workstation.._tcp..local...                                 x14
+  _pdl-datastream.._tcp..local...                              x14
+  _spotify-connect.._tcp..local...                             x14
+
+## TLS SNI
+  (none)
+
+## HTTP Host headers
+  (none, or no cleartext HTTP)
+
+## TCP flag profile
+  ACK=15908  PSH=4710  SYN=274  FIN=169  RST=124
+
+## verification of the capture's own disclaimer
+  IPv4 header checksum: 76377 correct, 0 wrong  -> matches disclaimer (recomputed)
+  IPv4 identification nonzero in 195 packets -> contradicts meta (0)
+  IPv4 DF flag set in 76182 packets
+  IPv6 flow label nonzero in 0 packets -> matches (0)
+  UDP checksum: 60048 ok, 0 bad, 0 zero -> matches (recomputed)
+  TTL values: 64 x76207, 255 x150, 2 x5, 1 x4, 3 x4, 4 x4, 5 x3, 6 x3
+  ip total length issues: total_len_ok=76377
+  fragmented packets: 0
+
+## metadata cross-check
+  totalPackets           76452
+  rawPackets             67813
+  reconstructedPackets   8639
+  clampedTimestamps      77
+  tunnelIP               100.64.0.1
+  captureStart           2026-12-13T19:30:27Z
+  lanRouteStatus         not attempted (includeAllNetworksInCapture off)
+  deviceWiFiIP           
+  pcap record count 76452 vs meta totalPackets 76452 -> consistent
+  mDNS: frames=150 ownFrames=150 dropped=0
+  captureStart matches first record: True
+
+## cleartext credential-looking strings (masked)
+  100.64.0.1:61943 -> 17.248.193.22:443  pWdgø
+  100.64.0.1:61943 -> 17.248.193.22:443  PwDÊlw¥}Þ Í¤ÅÃå-qo5ÜÍF^9	LýKm³Õ 8éSr	r&cÀó¿õ³¯T¡7ÖóÍÍI®v 8O
+  100.64.0.1:51507 -> 17.248.193.20:443  pWDßÖ¨	ÔºyHè"ôi(X¢@QjÉÇÅ{à_ýn±oØÍ5ZöC`pì,%ì6j½
+  100.64.0.1:56066 -> 17.248.193.22:443  pWdáúÝ­ïì¥äÄC+É,åg6qdÏ)tò$TÕï[vñ(ø:à%kÜ_xá´O<R§ò_Ä d×£>Íï¶vá«:¾µbvnÛäÖ
+  100.64.0.1:61088 -> 17.248.193.63:443  pwd3wº¡fØ¦«¤ghJ*W~¿Ïò±UÃÃü-7Ú]­ òÄñtþÜZ¦h(ÚIâ e!¼Óàµ®-ù§/ëº"k
+  100.64.0.1:61088 -> 17.248.193.63:443  PWDÈO£ùÑ±T»$ãVÑ\ý|ë%K»
+  100.64.0.1:61449 -> 17.248.193.63:443  PWduõQ
+  100.64.0.1:61449 -> 17.248.193.63:443  pwdåF5ª3bÊ ×ãnßÆ¸
+  100.64.0.1:63923 -> 17.248.193.55:443  PWD|·ÆMUèÖ.~Yþ~¸hËÚ£ú`Y9ØÜÃUÆøÕ>±<°öz²9[ß3Úú¨d÷uñxÚF=0g6(Ê;¶;´`±µ
+  100.64.0.1:63923 -> 17.248.193.55:443  PwDß0â¸ºõ¶Ç]:~ÍÂpð$9æá!#×²gPÝÞ[°¸bn¥qÒªÏÕýçgýý]êÖþ7H~!ÿÍ#'¤ÍeKô£P
+  100.64.0.1:61993 -> 17.248.193.5:443  pwd5~ßÔ2ÁÅ#sßPü7 ¨^½SSiÀ!zëÃ)yÖ7dL8ý¡4M,Ô
+  100.64.0.1:52946 -> 17.248.193.5:443  PWdó½akðÌÎEÙLtÓ9À
+  100.64.0.1:52946 -> 17.248.193.5:443  pWd¨U,òÊÊAû`Å"ç\¨¶èd²Ç¬ûg5~§a¸IÙ³HÕa[¢k5ï® Ëùëw¥êÇAãÊ¥óCdoÞB§ouoúêw
+  100.64.0.1:52946 -> 17.248.193.5:443  pWdÇ·}ØRAÅ}ÊÀoðöò2¡|
+  100.64.0.1:52305 -> 17.248.193.5:443  PWD]SÒÅ¿ôD×?¶3ßØ[-<!´¶Í<¡ Ýf±Ð´ü&ÉÇaeÎÈÒå¦ye÷N´Xl>®î!Ow«bGÚFáW
+  100.64.0.1:54017 -> 17.248.193.71:443  PWDÁ¬ÃÍ§<O*Tf+´é§.EAÏ"7V6ëyÚwO>Í@s·ÕéÓ[!V=ç}ø@çí:pQ+¹¹wÍø£¿¿lÏ
+  100.64.0.1:51753 -> 17.248.193.1:443  PWd;:¢dkdð¯!7TOÆt&%*ÓG1K+Ô' Öî"Ý¢HêtiÆü#öp²ìo³½DÈLißâ¦oTÄ	íEY×
+  100.64.0.1:55192 -> 17.248.193.4:443  pWdwÑ9Í(XM±Q©70ÝcÑ?¯ÌTqÛVzALs5Ö" s-Îx?ë;'$H¾nôÆùºF@Ï@HùÐUÒý
+  100.64.0.1:56720 -> 17.253.83.151:443  pwdIÂ4¢CÖþ}E}"ÅCAZqx4ÍmÏg´Íû"ï4'Læù>¢K9ËÂÇ{ÄQvÁH r8E|ª*öVQêÀe
+  17.253.83.139:443 -> 100.64.0.1:62072  PWD×¶©eVÍ§A>ËÿÞð??eP£»¸ÕJö¿ò8dn°^dÄ'Öþ~Ad+$!ÃkÝ²¬%ÿZZ4n
+  (20 matches, truncated)
+
+## top service ports (both directions)
+  port 443      46039 packets
+  port 61088     3656 packets
+  port 61943     2191 packets
+  port 61968     1889 packets
+  port 52946     1718 packets
+  port 61449     1706 packets
+  port 54017     1559 packets
+  port 61993     1321 packets
+  port 55466     1081 packets
+  port 52941      981 packets
+  port 63923      891 packets
+  port 52305      870 packets
+  port 60253      574 packets
+  port 61942      551 packets
+  port 56442      511 packets
+  port 55698      495 packets
+  port 56875      463 packets
+  port 50888      457 packets
+  port 62072      421 packets
+  port 55192      391 packets
