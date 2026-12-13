@@ -15,10 +15,20 @@ that, so nothing here is a claim you have to take on trust.
 `git@github.com:EndsWithIn/mdnsshark-audit.git`. Everything in this directory is
 there, including the 55.7 MB capture.
 
-- **`FINDINGS.md`** — the one-page answer. Start here.
-- `HISTORY.md` — the working log, with the evidence behind each claim.
-- `NEXT-STEPS.md` — what is still open, and what is deliberately out of reach.
-- `mDNSShark-catch-up.pdf` — the same story as a PDF, for reading offline.
+## How to read this repository
+
+1. **`FINDINGS.md`** — the one-page answer. Start here; it is the whole result
+   in a few pages, with the findings ranked by weight.
+2. **`mDNSShark-catch-up.pdf`** — the same story as a PDF, for reading offline
+   or passing on. Generated from the markdown by `make_pdf.py`.
+3. **`HISTORY.md`** — the working log: every claim with the evidence behind it,
+   including the two corrections made along the way (the SNI count, and the
+   `unidentified` host).
+4. **`NEXT-STEPS.md`** — what is still open, and what is deliberately out of
+   reach, so silence is not mistaken for a negative result.
+5. **The scripts** — `check.py` re-derives every figure; `checks/` holds the
+   one-off analyses behind each finding; `tests/` holds the proofs that the
+   checks actually bite.
 
 **Is everything still true?**
 
