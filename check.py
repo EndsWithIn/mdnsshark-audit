@@ -268,6 +268,72 @@ def check_findings():
             m.group(1), shown))
 
 
+# The port figures are quoted in prose as well as in the auto-written entry, and
+# once more in the PDF's source. Each place is checked against one parse.
+# (file, regex with two number groups, what it is)
+PORT_CLAIMS = [
+    ("HISTORY.md", r"([\d,]+) TCP ports, ([\d,]+) UDP ports", "port audit line"),
+    ("make_pdf.py", r"([\d,]+) TCP and ([\d,]+) UDP ports", "PDF task log"),
+]
+
+# The five sub-1024 ports, each document naming them its own way. The capture
+# group may run over a line break (and, in make_pdf.py, over source quoting),
+# so it is matched lazily up to the sentence's own terminator.
+PRIV_CLAIMS = [
+    ("HISTORY.md", r"Exactly five ports below 1024 are touched in the whole "
+                   r"capture: ([\s\S]{0,200}?)\."),
+    ("FINDINGS.md", r"Five ports below 1024 only: ([\s\S]{0,300}?);"),
+    ("make_pdf.py", r"Exactly five ports below 1024: ([\s\S]{0,200}?)\."),
+]
+
+
+def check_port_figures():
+    """140 TCP / 207 UDP is the claim; count them again and compare, in every
+    place that states it."""
+    print("\n== port figures")
+    caps = captures()
+    if not caps:
+        record("ports", "a capture to count", False, "no pcap")
+        return
+    try:
+        s = logcapture.summarise(caps[0])["stats"]
+    except Exception as e:
+        record("ports", "capture readable", False, "%r" % (e,))
+        return
+    want = (s.get("tcp_ports", 0), s.get("udp_ports", 0))
+    import re as _re
+    for name, pattern, what in PORT_CLAIMS:
+        path = os.path.join(ROOT, name)
+        if not os.path.exists(path):
+            record("ports", "%s %s" % (name, what), False, "file missing")
+            continue
+        m = _re.search(pattern, open(path).read())
+        if not m:
+            record("ports", "%s %s" % (name, what), False, "not stated")
+            continue
+        got = tuple(int(g.replace(",", "")) for g in m.groups())
+        ok = got == want
+        record("ports", "%s %s" % (name, what), ok,
+               "says %d TCP / %d UDP, counted %d TCP / %d UDP" % (
+                   got[0], got[1], want[0], want[1]))
+
+    # the named ports must be exactly the sub-1024 ports that are really there
+    real = sorted({p for p in s.get("tcp_port_list", []) + s.get("udp_port_list", [])
+                   if p < 1024})
+    for name, pattern in PRIV_CLAIMS:
+        path = os.path.join(ROOT, name)
+        if not os.path.exists(path):
+            record("ports", "%s low ports" % name, False, "file missing")
+            continue
+        m = _re.search(pattern, open(path).read())
+        if not m:
+            record("ports", "%s low ports" % name, False, "list not stated as expected")
+            continue
+        said = sorted(int(x) for x in _re.findall(r"\d+", m.group(1)))
+        record("ports", "%s low ports" % name, said == real,
+               "says %s, capture has %s" % (said, real))
+
+
 IDENTITY_RECORD = os.path.join(ROOT, "checks", "ip_identity.json")
 
 
@@ -346,10 +412,29 @@ def main(argv):
     check_captures(paths, deep=deep)
     check_history()
     check_claims()
+    check_port_figures()
     check_findings()
     check_identity()
     if deep:
         check_identity_guards()
+        check_port_guards()
+    return summate()
+
+
+def check_port_guards():
+    """Do the port-figure checks actually fail when a count is wrong? Runs the
+    proof, which doctors HISTORY.md and make_pdf.py and restores both."""
+    print("\n== port guards")
+    import contextlib
+    import io
+    import prove_ports
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = prove_ports.main()
+    lines = [ln for ln in buf.getvalue().splitlines() if ln.startswith("[")]
+    record("ports", "proofs: a wrong port count is caught", rc == 0,
+           "%d/%d proofs passed" % (
+               sum(1 for ln in lines if ln.startswith("[pass]")), len(lines)))
 
 
 def check_identity_guards():
@@ -365,6 +450,11 @@ def check_identity_guards():
     record("identity", "proofs: a drifted document is caught", rc == 0,
            "%d/%d proofs passed" % (
                sum(1 for ln in lines if ln.startswith("[pass]")), len(lines)))
+
+
+def summate():
+    """The one-line verdict, and the exit status behind it. Called once, after
+    every section including the guards, so the count is the real total."""
     failed = [r for r in results if not r[2]]
     print("\n%d checks, %d failed" % (len(results), len(failed)))
     if failed:

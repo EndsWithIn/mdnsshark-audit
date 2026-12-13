@@ -169,7 +169,10 @@ leave from it. So every port on the second half of these tables is an *ephemeral
 source port the device chose*, not a service you expose. Nothing on your phone
 is reachable from outside — consistent with the CGNAT address.
 
-Only five privileged ports are in play at all:
+Exactly five ports below 1024 are touched in the whole capture: 443, 853, 993,
+53, 123. *(This section first said "only five privileged ports" and listed
+5353 in place of 123; 5353 is above 1024 and NTP was the fifth. `check` now
+compares the named list against the parse, so it cannot drift again.)*
 
 | port | proto | role |
 |---|---|---|
@@ -177,9 +180,11 @@ Only five privileged ports are in play at all:
 | 853 | TCP | DNS-over-TLS, 2 flows, 50 pkts, closed cleanly |
 | 993 | TCP | IMAP over TLS, 2 flows, 213 pkts — a mail account polls |
 | 53 | UDP | plain DNS, 58 pkts |
-| 5353 | UDP | mDNS, 300 pkts (150 queries + 150 of the device's own) |
+| 123 | UDP | NTP, 6 pkts |
 
-Plus 123/UDP (NTP, 6 pkts) and one 1900/UDP SSDP packet to 239.255.255.250.
+Two named service ports above 1024 also appear: 5353/UDP (mDNS, 300 pkts —
+150 queries plus 150 of the device's own) and one 1900/UDP SSDP packet to
+239.255.255.250.
 
 Ephemeral range in use: 49,225–65,480 (TCP) and 49,431–65,480 (UDP) — the
 standard Darwin range, ~330 distinct ports, i.e. 137 TCP connections and ~200
@@ -274,6 +279,7 @@ Written by logcapture.py; one entry per capture. Re-running for a capture replac
 ### 2026-12-13 19:30:27Z — mDNSShark-2026-12-13-113027.pcap
 - 76,452 frames / 54,498,175 bytes / 612 s; link types 101
 - mix: UDP 60,123 · TCP 16,167 · ICMP 162 · DNS 58 · MDNS 150 · QUIC 59,908 · NTP 6 · SSDP 1 · SYN 274 · RST 124
+- distinct ports: 140 TCP · 207 UDP
 - local: 100.64.0.1 (46,323,280, 95 peers), fe80::68:1189:3ae1:1f78 (24,051, 1 peers), 192.168.1.78 (22,551, 1 peers)
 - busiest remote: 17.248.193.63 12,487,689, 17.248.193.5 11,839,550, 17.248.193.22 7,378,541, 17.248.193.71 4,142,590, 17.248.193.4 2,651,090, 17.248.193.2 2,240,268
 - dns: _dns.resolver.arpa, b._dns-sd._udp.0.0.64.100.in-addr.arpa, b._dns-sd._udp.0.1.168.192.in-addr.arpa, db._dns-sd._udp.0.0.64.100.in-addr.arpa, db._dns-sd._udp.0.1.168.192.in-addr.arpa, dns.google, lb._dns-sd._udp.0.0.64.100.in-addr.arpa, lb._dns-sd._udp.0.1.168.192.in-addr.arpa, mask.apple-dns.net, mask.icloud.com (+5 more)

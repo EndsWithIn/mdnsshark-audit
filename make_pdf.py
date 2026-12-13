@@ -230,8 +230,9 @@ def main():
          "isolated empty ACKs. QUIC never goes quiet for more than 1.6 s, "
          "which keeps the NAT mapping alive by itself."),
         ("Audited every port", "140 TCP and 207 UDP ports. Zero SYNs arrive at "
-         "the device, so nothing is listening. Only five privileged ports: "
-         "443, 853 (DoT), 993 (IMAP), 53, 5353."),
+         "the device, so nothing is listening. Exactly five ports below 1024: "
+         "443, 853 (DoT), 993 (IMAP), 53, 123 (NTP). Above that, mDNS on 5353 "
+         "and one SSDP packet."),
         ("Audited location services", "7 Apple ls.apple.com hosts - a config "
          "fetch, five GSP hosts, and the background endpoint. No GNSS data "
          "exists in an IP capture."),
@@ -314,26 +315,35 @@ def main():
         "capture has five, and the PDF said 'seven Apple hosts' without saying "
         "which seven. The count is now parsed from the reassembled hostnames "
         "and compared, and a proof doctors it.",
+        "This PDF was still quoting '36 checks in seven groups' after the "
+        "port checks were added, and the port section called 5353 'privileged' "
+        "and left NTP off the short list. Both fixed: the list is now exactly "
+        "the sub-1024 ports the capture holds, and every document that names "
+        "them is checked against the parse.",
     ]:
         d.bullet(t)
     d.text("", gap=2)
 
     d.h2("How to re-verify everything")
     d.text("python -m check --all", 10.5, "F2", indent=10, gap=0)
-    d.para("Runs 36 checks in seven groups. Detector tests: three synthetic "
+    d.para("Runs 42 checks in nine groups. Detector tests: three synthetic "
            "captures, one that must trigger and two that must not. Captures: a "
            "re-audit of each, plus its record count and start time against the "
            "metadata. History: one entry per capture, no duplicates, no stale "
            "metadata-only entry. History figures: every number quoted in "
-           "HISTORY.md compared with a fresh parse. Findings page: the six "
-           "figures quoted there (packets, span, size, TLS host count, IPv4 ID "
-           "count, location-host count). Host identity: all three documents - HISTORY.md, "
-           "FINDINGS.md and NEXT-STEPS.md - naming the ad host's address, "
-           "hostname, registry block, ASN and holder, and no longer calling it "
-           "unidentified. Identity guards: six proofs that doctor the documents "
-           "and the saved record in turn, confirm each drift is caught, and "
-           "restore every file byte for byte. Read-only and offline. Prints "
-           "'all clear' only when everything agrees.", indent=10)
+           "HISTORY.md compared with a fresh parse. Port figures: the TCP and "
+           "UDP port counts and the exact list of ports below 1024, checked "
+           "wherever HISTORY.md, FINDINGS.md or this PDF states them. Findings "
+           "page: the six figures quoted there (packets, span, size, TLS host "
+           "count, IPv4 ID count, location-host count). Host identity: all "
+           "three documents - HISTORY.md, FINDINGS.md and NEXT-STEPS.md - "
+           "naming the ad host's address, hostname, registry block, ASN and "
+           "holder, and no longer calling it unidentified. Then two guard "
+           "groups: six proofs that doctor the documents and the saved record "
+           "in turn, and seven that doctor a port figure or a low-port list, "
+           "each confirming the drift is caught and restoring every file byte "
+           "for byte. Read-only and offline. Prints 'all clear' only when "
+           "everything agrees.", indent=10)
     d.text("", gap=2)
 
     d.h2("Where things are")
@@ -351,6 +361,7 @@ def main():
         ("checks/ip_identity.json", "recorded identity of the ad host"),
         ("checks/ip_identity.py", "refreshes that record (the only net script)"),
         ("tests/prove_identity.py", "proves a drifted identity is caught"),
+        ("tests/prove_ports.py", "proves a wrong port figure is caught"),
     ]:
         d.kv(k, v)
 

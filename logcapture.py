@@ -251,6 +251,9 @@ def summarise(path):
     talkers = collections.Counter()
     peers = collections.defaultdict(set)
     ports = collections.Counter()
+    # distinct ports on *either* side, which is what the port audit counts
+    tcp_port_set = set()
+    udp_port_set = set()
     dns = collections.Counter()
     mdns = collections.Counter()
     ttl = collections.Counter()
@@ -318,6 +321,8 @@ def summarise(path):
             sp, dp, ulen = struct.unpack("!HHH", l4[:6])
             payload = l4[8:ulen] if 8 <= ulen <= len(l4) else l4[8:]
             ports[dp] += 1
+            udp_port_set.add(sp)
+            udp_port_set.add(dp)
             if 53 in (sp, dp) and payload:
                 s["dns"] += 1
                 for name, qt in _dns_names(payload):
@@ -336,6 +341,8 @@ def summarise(path):
             s["tcp"] += 1
             sp, dp = struct.unpack("!HH", l4[:4])
             ports[dp] += 1
+            tcp_port_set.add(sp)
+            tcp_port_set.add(dp)
             flags = l4[13]
             if flags & 0x02:
                 s["syn"] += 1
@@ -380,6 +387,11 @@ def summarise(path):
                 sni_start.setdefault(name, st["start"])
         else:
             unresolved += 1
+    s["tcp_ports"] = len(tcp_port_set)
+    s["udp_ports"] = len(udp_port_set)
+    # kept as plain lists so the checks can ask "was this port really there?"
+    s["tcp_port_list"] = sorted(tcp_port_set)
+    s["udp_port_list"] = sorted(udp_port_set)
     s["tls_hosts"] = len(sni)
     s["tls_connections"] = sum(sni.values())
     s["tls_unresolved"] = unresolved
@@ -488,6 +500,9 @@ def render(summary, meta=None):
            if s.get(k)]
     L.append("- mix: " + " · ".join(mix) + (" · SYN %s · RST %s" % (
         _n(s["syn"]), _n(s["rst"])) if s.get("syn") or s.get("rst") else ""))
+    if s.get("tcp_ports") or s.get("udp_ports"):
+        L.append("- distinct ports: %s TCP · %s UDP" % (
+            _n(s.get("tcp_ports", 0)), _n(s.get("udp_ports", 0))))
     local = [(ip, b) for ip, b in summary["talkers"].items() if _private(ip)]
     local.sort(key=lambda kv: -kv[1])
     if local:

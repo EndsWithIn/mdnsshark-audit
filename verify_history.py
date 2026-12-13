@@ -34,6 +34,10 @@ def claims_for(entry):
     if m:
         out["v4_csum_ok"] = int(m.group(1).replace(",", ""))
         out["v4_csum_bad"] = int(m.group(2).replace(",", ""))
+    m = re.search(r"distinct ports: (%s) TCP [^0-9]*(%s) UDP" % (NUM, NUM), entry)
+    if m:
+        out["tcp_ports"] = int(m.group(1).replace(",", ""))
+        out["udp_ports"] = int(m.group(2).replace(",", ""))
     m = re.search(r"ipv4 id nonzero in (%s)" % NUM, entry)
     if m:
         out["v4_id_nonzero"] = int(m.group(1).replace(",", ""))
@@ -117,6 +121,8 @@ def main(argv):
             "dns": s.get("dns", 0),
             "mdns": s.get("mdns", 0),
             "quic": s.get("quic", 0),
+            "tcp_ports": s.get("tcp_ports", 0),
+            "udp_ports": s.get("udp_ports", 0),
         }
         drift = []
         for key, want in claimed.items():

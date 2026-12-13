@@ -26,9 +26,10 @@ there, including the 55.7 MB capture.
    `unidentified` host).
 4. **`NEXT-STEPS.md`** — what is still open, and what is deliberately out of
    reach, so silence is not mistaken for a negative result.
-5. **The scripts** — `check.py` re-derives every figure; `checks/` holds the
-   one-off analyses behind each finding; `tests/` holds the proofs that the
-   checks actually bite.
+5. **The scripts** — `check.py` re-derives every figure, including the port
+   counts and the list of ports below 1024; `checks/` holds the one-off
+   analyses behind each finding; `tests/` holds the proofs that the checks
+   actually bite.
 
 **Is everything still true?**
 
@@ -80,6 +81,7 @@ Root — the things you run or read:
 | `prove_red.py` | doctors HISTORY.md, shows the verifier fails, restores it |
 | `prove_meta.py` | truncates and inflates a capture copy, shows the check bites |
 | `prove_identity.py` | doctors the host identity in the docs and the record, shows each is caught, restores both |
+| `prove_ports.py` | doctors the 140/207 port counts and the sub-1024 port list, shows each is caught, restores all three files |
 
 `checks/` — one-off analyses, each self-contained: `ports.py` (full port
 inventory), `keepalive*.py`, `location_check.py` + `ls_apple.py` (Apple
@@ -110,6 +112,7 @@ python tests/test_verify.py     # -> verifier catches drift
 python tests/prove_red.py       # -> drift reported, file restored
 python tests/prove_meta.py      # -> the cross-check bites
 python tests/prove_identity.py  # -> a drifted identity is caught
+python tests/prove_ports.py     # -> a wrong port count is caught
 
 # is the host identity still what the record says? (needs the network)
 python checks/ip_identity.py --dry-run

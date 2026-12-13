@@ -41,10 +41,11 @@ by IP, from the app rather than the system.
 
 **4. Nothing is exposed, and nothing leaks in the clear.** No SYN ever arrives
 at the device: every one of 137 connections was opened by it, so there is no
-listening surface. Five privileged ports only — 443, 853 (DoT), 993 (IMAP),
-53 (DNS), 5353 (mDNS). No cleartext credentials, no HTTP, no SNI-less mystery
-traffic. No TCP keep-alives are sent, and none are needed: QUIC never goes
-quiet for more than 1.6 s, which keeps the CGNAT mapping alive by itself.
+listening surface. Five ports below 1024 only: 443, 853 (DoT), 993 (IMAP), 53
+(DNS), 123 (NTP); above that just mDNS on 5353 and one SSDP packet. No
+cleartext credentials, no HTTP, no SNI-less mystery traffic. No TCP
+keep-alives are sent, and none are needed: QUIC never goes quiet for more
+than 1.6 s, which keeps the CGNAT mapping alive by itself.
 
 ## Things that are *not* here
 
