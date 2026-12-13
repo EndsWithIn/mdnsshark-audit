@@ -102,6 +102,36 @@ universal TV/streaming sweep), and found none. There is no Samsung device in
 this capture, no Samsung→iOS pairing, no photo share, no SmartThings traffic.
 An empty result, and the capture is honest about it.
 
+## Keep-alive audit
+
+TCP: 8,084 zero-payload segments out of 16,167 — but every one is an ordinary
+piggyback ACK chasing data (they cluster at 1,460 B payload boundaries). Filtered
+to **isolated** empty ACKs with no neighbour within 1 s: **zero in every flow on
+both pcaps.** No TCP keep-alive is being sent at all.
+
+That matters, because the device sits behind CGNAT (100.64.0.1) and six TCP
+flows went silent for 4 minutes:
+
+| flow | lifespan | silence |
+|---|---|---|
+| → 8.8.4.4:443 | 607 s | 87.8 s |
+| → 52.84.20.16:443 | 239 s | 237.3 s |
+| → 142.251.154.155:443 | 237 s | 237.1 s |
+| → 142.251.210.138:443 | 237 s | 237.0 s |
+| → 142.251.45.14:443 | 237 s | 235.0 s |
+| → 142.251.214.98:443 | 236 s | 235.9 s |
+
+Those five 237 s silences start almost together and last the whole rest of the
+window — they are **truncation at the end of the capture**, not idle timeout.
+Only 8.8.4.4 is a genuine mid-capture 88 s lull, and it reuses the flow after
+it, so the CGNAT mapping survived without any keep-alive probe.
+
+QUIC: 59,908 datagrams, and no flow is ever silent for more than 1.6 s — max
+1.5 s on the busiest. Transport-level pings from the QUIC stack keep the tunnel
+mapping warm by themselves; that is why nothing needs an explicit keep-alive.
+
+Other: port 853 (DoT) ×2 flows, port 993 (IMAP) ×2 flows, the only non-443 TCP.
+
 ## Capture log (auto)
 
 Written by logcapture.py; one entry per capture, newest last.
