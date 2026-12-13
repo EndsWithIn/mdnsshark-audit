@@ -215,6 +215,8 @@ FINDINGS_CLAIMS = [
     ("size in MB", r"([\d.]+) MB", "bytes_mb", 0.05),
     ("hostname count", r"([\d,]+) hostnames were recovered", "tls_hosts", 0),
     ("ipv4 id count", r"([\d,]+) packets carry real kernel IDs", "v4_id_nonzero", 0),
+    # the location-service sentence names a count in front of the backticks
+    ("location host count", r"([\d,]+) `ls\.apple\.com` hosts", "ls_hosts", 0),
 ]
 
 
@@ -244,6 +246,9 @@ def check_findings():
         "bytes_mb": s["bytes"] / 1e6,
         "tls_hosts": s.get("tls_hosts", 0),
         "v4_id_nonzero": s.get("v4_id_nonzero", 0),
+        # distinct hosts under ls.apple.com, from the reassembled SNI set
+        "ls_hosts": sum(1 for h in summary.get("sni", {})
+                        if h.endswith(".ls.apple.com")),
     }
     import re as _re
     for label, pattern, key, tol in FINDINGS_CLAIMS:

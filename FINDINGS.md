@@ -32,9 +32,10 @@ Crashlytics, Firebase), subscriptions (RevenueCat), and two IP-geolocation
 services (`ipinfo.io`, `api.bigdatacloud.net`).
 
 **3. Location services ran, including in the background.**
-`configuration.ls.apple.com`, four GSP edge hosts, and
-`gsp57-ssl-background.ls.apple.com` — the background endpoint, which delivers
-location while the app is not in front. What it sent is inside TLS and not
+7 `ls.apple.com` hosts: `configuration.ls.apple.com`, five GSP hosts
+(`gsp-ssl`, `gsp64-ssl`, and the `gspe19-ssl`, `gspe19-2-ssl` and
+`gspe35-ssl` edge servers), and `gsp57-ssl-background.ls.apple.com` — the
+background endpoint, which delivers location while the app is not in front. What it sent is inside TLS and not
 recoverable from this capture. `ipinfo.io` and `bigdatacloud` do the same job
 by IP, from the app rather than the system.
 

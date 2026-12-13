@@ -20,7 +20,9 @@ import check  # noqa: E402
 
 HIST = os.path.join(ROOT, "HISTORY.md")
 FIND = os.path.join(ROOT, "FINDINGS.md")
-REC = check.IDENTITY_RECORD
+# kept off check's module state on purpose: check.py imports this file, so any
+# attribute read at import time would hit a half-initialised module
+REC = os.path.join(ROOT, "checks", "ip_identity.json")
 
 
 def run():

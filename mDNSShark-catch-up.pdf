@@ -57,7 +57,7 @@ BT /F1 8 Tf 56.0 38.0 Td (mDNSShark capture audit  -  page 1 of 5) Tj ET
 endstream
 endobj
 4 0 obj
-<< /Length 3485 >>
+<< /Length 3508 >>
 stream
 BT /F2 10.5 Tf 56.0 726.0 Td (Audited DNS and mDNS) Tj ET
 BT /F1 10.0 Tf 66.0 711.9 Td (22 DNS names, 264 mDNS names. The mDNS listener saw only its own 150 frames, so the capture cannot) Tj ET
@@ -79,8 +79,8 @@ BT /F1 10.0 Tf 66.0 501.9 Td (140 TCP and 207 UDP ports. Zero SYNs arrive at the
 BT /F1 10.0 Tf 66.0 488.3 Td (privileged ports: 443, 853 \(DoT\), 993 \(IMAP\), 53, 5353.) Tj ET
 BT /F1 10.0 Tf 56.0 474.7 Td () Tj ET
 BT /F2 10.5 Tf 56.0 460.1 Td (Audited location services) Tj ET
-BT /F1 10.0 Tf 66.0 446.0 Td (Seven Apple ls.apple.com hosts, including the background endpoint. No GNSS data exists in an IP) Tj ET
-BT /F1 10.0 Tf 66.0 432.4 Td (capture.) Tj ET
+BT /F1 10.0 Tf 66.0 446.0 Td (7 Apple ls.apple.com hosts - a config fetch, five GSP hosts, and the background endpoint. No GNSS) Tj ET
+BT /F1 10.0 Tf 66.0 432.4 Td (data exists in an IP capture.) Tj ET
 BT /F1 10.0 Tf 56.0 418.8 Td () Tj ET
 BT /F2 10.5 Tf 56.0 404.2 Td (Checked for Samsung) Tj ET
 BT /F1 10.0 Tf 66.0 390.1 Td (Ten hits, all the same unanswered mDNS query for _samsungmsf. No Samsung device was present.) Tj ET
@@ -108,7 +108,7 @@ BT /F1 8 Tf 56.0 38.0 Td (mDNSShark capture audit  -  page 2 of 5) Tj ET
 endstream
 endobj
 5 0 obj
-<< /Length 4237 >>
+<< /Length 4433 >>
 stream
 BT /F1 10.0 Tf 66.0 726.0 Td (The SNI only named d.amoad.com. The address itself was then looked up: no PTR, the A record still) Tj ET
 BT /F1 10.0 Tf 66.0 712.4 Td (pointing at it, JPNIC block 202.241.206.128/25 \(JUPITER, JP\), AS4694 IDC Frontier in Tokyo. Two) Tj ET
@@ -152,84 +152,88 @@ BT /F1 10.0 Tf 66.0 189.2 Td (catch a wrong figure. Rewritten; a test now confir
 BT /F1 10.0 Tf 66.0 175.6 Td (number.) Tj ET
 BT /F1 10.0 Tf 66.0 162.0 Td (- The catch-up PDF kept quoting '30 checks' and named none of the newer ones, long after the count) Tj ET
 BT /F1 10.0 Tf 66.0 148.4 Td (was 35. The check list is described from the groups that actually run, not from memory.) Tj ET
-BT /F1 10.0 Tf 56.0 134.8 Td () Tj ET
-BT /F2 12.5 Tf 56.0 119.2 Td (How to re-verify everything) Tj ET
-BT /F2 10.5 Tf 66.0 102.1 Td (python -m check --all) Tj ET
+BT /F1 10.0 Tf 66.0 134.8 Td (- FINDINGS.md called the location hosts 'four GSP edge hosts' when the capture has five, and the) Tj ET
+BT /F1 10.0 Tf 66.0 121.2 Td (PDF said 'seven Apple hosts' without saying which seven. The count is now parsed from the) Tj ET
+BT /F1 10.0 Tf 66.0 107.6 Td (reassembled hostnames and compared, and a proof doctors it.) Tj ET
 BT /F1 8 Tf 56.0 38.0 Td (mDNSShark capture audit  -  page 3 of 5) Tj ET
 endstream
 endobj
 6 0 obj
-<< /Length 4933 >>
+<< /Length 4578 >>
 stream
-BT /F1 10.0 Tf 66.0 726.0 Td (Runs 35 checks in seven groups. Detector tests: three synthetic captures, one that must trigger) Tj ET
-BT /F1 10.0 Tf 66.0 712.4 Td (and two that must not. Captures: a re-audit of each, plus its record count and start time against) Tj ET
-BT /F1 10.0 Tf 66.0 698.8 Td (the metadata. History: one entry per capture, no duplicates, no stale metadata-only entry. History) Tj ET
-BT /F1 10.0 Tf 66.0 685.2 Td (figures: every number quoted in HISTORY.md compared with a fresh parse. Findings page: the five) Tj ET
-BT /F1 10.0 Tf 66.0 671.6 Td (figures quoted there \(packets, span, size, host count, IPv4 ID count\). Host identity: all three) Tj ET
-BT /F1 10.0 Tf 66.0 658.0 Td (documents - HISTORY.md, FINDINGS.md and NEXT-STEPS.md - naming the ad host's address, hostname,) Tj ET
-BT /F1 10.0 Tf 66.0 644.4 Td (registry block, ASN and holder, and no longer calling it unidentified. Identity guards: six proofs) Tj ET
-BT /F1 10.0 Tf 66.0 630.8 Td (that doctor the documents and the saved record in turn, confirm each drift is caught, and restore) Tj ET
-BT /F1 10.0 Tf 66.0 617.2 Td (every file byte for byte. Read-only and offline. Prints 'all clear' only when everything agrees.) Tj ET
-BT /F1 10.0 Tf 56.0 603.6 Td () Tj ET
-BT /F2 12.5 Tf 56.0 588.0 Td (Where things are) Tj ET
-BT /F1 9.5 Tf 66.0 570.9 Td (FINDINGS.md: one-page answer) Tj ET
-BT /F1 9.5 Tf 66.0 557.3 Td (HISTORY.md: working log with the evidence for each claim) Tj ET
-BT /F1 9.5 Tf 66.0 543.7 Td (README.md: layout and commands) Tj ET
-BT /F1 9.5 Tf 66.0 530.1 Td (NEXT-STEPS.md: the same open threads, without the PDF) Tj ET
-BT /F1 9.5 Tf 66.0 516.5 Td (check.py: runs every check) Tj ET
-BT /F1 9.5 Tf 66.0 502.9 Td (cadence.py: what is reconnecting, on any capture) Tj ET
-BT /F1 9.5 Tf 66.0 489.3 Td (logcapture.py: logs a new capture into HISTORY.md) Tj ET
-BT /F1 9.5 Tf 66.0 475.7 Td (verify_history.py: are the logged figures still true?) Tj ET
-BT /F1 9.5 Tf 66.0 462.1 Td (tests/: guards, including the ones that prove checks can fail) Tj ET
-BT /F1 9.5 Tf 66.0 448.5 Td (checks/: one-off analyses: ports, keepalives, location, hosts) Tj ET
-BT /F1 9.5 Tf 66.0 434.9 Td (checks/ip_identity.json: recorded identity of the ad host) Tj ET
-BT /F1 9.5 Tf 66.0 421.3 Td (checks/ip_identity.py: refreshes that record \(the only net script\)) Tj ET
-BT /F1 9.5 Tf 66.0 407.7 Td (tests/prove_identity.py: proves a drifted identity is caught) Tj ET
-BT /F2 12.5 Tf 56.0 394.1 Td (Open threads and next steps) Tj ET
-BT /F2 10.5 Tf 56.0 377.0 Td (1. The 10:49:01Z capture is still unverified) Tj ET
-BT /F1 10.0 Tf 66.0 362.9 Td (Only its metadata was shared, so every number in it \(9,788 packets, 8 mDNS frames, the en0 to llw0) Tj ET
-BT /F1 10.0 Tf 66.0 349.3 Td (handover after 8 frames, 37 own-address refreshes\) rests on the capture tool's own report. Nothing) Tj ET
-BT /F1 10.0 Tf 66.0 335.7 Td (was re-derived. What closes this: share the pcap itself, then 'python -m logcapture' audits it and) Tj ET
-BT /F1 10.0 Tf 66.0 322.1 Td (logs it against its metadata the same way as the 11:30 capture, and 'python -m check --all' picks) Tj ET
-BT /F1 10.0 Tf 66.0 308.5 Td (it up automatically. The interesting question is whether the handover cost packets - the metadata) Tj ET
-BT /F1 10.0 Tf 66.0 294.9 Td (suggests the listener went deaf for a moment when en0 disappeared.) Tj ET
-BT /F1 10.0 Tf 56.0 281.3 Td () Tj ET
-BT /F2 10.5 Tf 56.0 265.7 Td (2. 202.241.206.201 - now identified, before only by hostname) Tj ET
-BT /F1 10.0 Tf 66.0 251.6 Td (This was the one loose end in the evidence chain: the ad host was named from the TLS SNI in the) Tj ET
-BT /F1 10.0 Tf 66.0 238.0 Td (capture, never from the address itself. Looked up today, so the two now agree independently:) Tj ET
-BT /F1 9.5 Tf 66.0 224.4 Td (Reverse DNS: no PTR record - the .in-addr.arpa zone answers NXDOMAIN, so the address has no name of its) Tj ET
-BT /F1 9.5 Tf 66.0 210.8 Td (own) Tj ET
-BT /F1 9.5 Tf 66.0 197.2 Td (Forward DNS: d.amoad.com still resolves to 202.241.206.201, matching the SNI in the capture) Tj ET
-BT /F1 9.5 Tf 66.0 183.6 Td (Registry: JPNIC block 202.241.206.128/25, network name JUPITER, country JP) Tj ET
-BT /F1 9.5 Tf 66.0 170.0 Td (Operator: AS4694 IDC Frontier Inc., Tokyo - the hosting provider) Tj ET
-BT /F1 9.5 Tf 66.0 156.4 Td (Covering prefix: 202.241.192.0/18 is announced; the /25 itself is not announced separately) Tj ET
-BT /F1 10.0 Tf 66.0 142.8 Td (So the address is a Japanese host in a Tokyo datacentre, and AMoAd's own domain points at it. That) Tj ET
-BT /F1 10.0 Tf 66.0 129.2 Td (is a stronger claim than the SNI alone: SNI can be forged or stale, an A record cannot disagree) Tj ET
-BT /F1 10.0 Tf 66.0 115.6 Td (with itself.) Tj ET
-BT /F1 10.0 Tf 66.0 102.0 Td (Now recorded permanently: the lookup is saved in checks/ip_identity.json, both FINDINGS.md and) Tj ET
+BT /F1 10.0 Tf 56.0 726.0 Td () Tj ET
+BT /F2 12.5 Tf 56.0 710.4 Td (How to re-verify everything) Tj ET
+BT /F2 10.5 Tf 66.0 693.3 Td (python -m check --all) Tj ET
+BT /F1 10.0 Tf 66.0 679.2 Td (Runs 36 checks in seven groups. Detector tests: three synthetic captures, one that must trigger) Tj ET
+BT /F1 10.0 Tf 66.0 665.6 Td (and two that must not. Captures: a re-audit of each, plus its record count and start time against) Tj ET
+BT /F1 10.0 Tf 66.0 652.0 Td (the metadata. History: one entry per capture, no duplicates, no stale metadata-only entry. History) Tj ET
+BT /F1 10.0 Tf 66.0 638.4 Td (figures: every number quoted in HISTORY.md compared with a fresh parse. Findings page: the six) Tj ET
+BT /F1 10.0 Tf 66.0 624.8 Td (figures quoted there \(packets, span, size, TLS host count, IPv4 ID count, location-host count\).) Tj ET
+BT /F1 10.0 Tf 66.0 611.2 Td (Host identity: all three documents - HISTORY.md, FINDINGS.md and NEXT-STEPS.md - naming the ad) Tj ET
+BT /F1 10.0 Tf 66.0 597.6 Td (host's address, hostname, registry block, ASN and holder, and no longer calling it unidentified.) Tj ET
+BT /F1 10.0 Tf 66.0 584.0 Td (Identity guards: six proofs that doctor the documents and the saved record in turn, confirm each) Tj ET
+BT /F1 10.0 Tf 66.0 570.4 Td (drift is caught, and restore every file byte for byte. Read-only and offline. Prints 'all clear') Tj ET
+BT /F1 10.0 Tf 66.0 556.8 Td (only when everything agrees.) Tj ET
+BT /F1 10.0 Tf 56.0 543.2 Td () Tj ET
+BT /F2 12.5 Tf 56.0 527.6 Td (Where things are) Tj ET
+BT /F1 9.5 Tf 66.0 510.5 Td (FINDINGS.md: one-page answer) Tj ET
+BT /F1 9.5 Tf 66.0 496.9 Td (HISTORY.md: working log with the evidence for each claim) Tj ET
+BT /F1 9.5 Tf 66.0 483.3 Td (README.md: layout and commands) Tj ET
+BT /F1 9.5 Tf 66.0 469.7 Td (NEXT-STEPS.md: the same open threads, without the PDF) Tj ET
+BT /F1 9.5 Tf 66.0 456.1 Td (check.py: runs every check) Tj ET
+BT /F1 9.5 Tf 66.0 442.5 Td (cadence.py: what is reconnecting, on any capture) Tj ET
+BT /F1 9.5 Tf 66.0 428.9 Td (logcapture.py: logs a new capture into HISTORY.md) Tj ET
+BT /F1 9.5 Tf 66.0 415.3 Td (verify_history.py: are the logged figures still true?) Tj ET
+BT /F1 9.5 Tf 66.0 401.7 Td (tests/: guards, including the ones that prove checks can fail) Tj ET
+BT /F1 9.5 Tf 66.0 388.1 Td (checks/: one-off analyses: ports, keepalives, location, hosts) Tj ET
+BT /F1 9.5 Tf 66.0 374.5 Td (checks/ip_identity.json: recorded identity of the ad host) Tj ET
+BT /F1 9.5 Tf 66.0 360.9 Td (checks/ip_identity.py: refreshes that record \(the only net script\)) Tj ET
+BT /F1 9.5 Tf 66.0 347.3 Td (tests/prove_identity.py: proves a drifted identity is caught) Tj ET
+BT /F2 12.5 Tf 56.0 333.7 Td (Open threads and next steps) Tj ET
+BT /F2 10.5 Tf 56.0 316.6 Td (1. The 10:49:01Z capture is still unverified) Tj ET
+BT /F1 10.0 Tf 66.0 302.5 Td (Only its metadata was shared, so every number in it \(9,788 packets, 8 mDNS frames, the en0 to llw0) Tj ET
+BT /F1 10.0 Tf 66.0 288.9 Td (handover after 8 frames, 37 own-address refreshes\) rests on the capture tool's own report. Nothing) Tj ET
+BT /F1 10.0 Tf 66.0 275.3 Td (was re-derived. What closes this: share the pcap itself, then 'python -m logcapture' audits it and) Tj ET
+BT /F1 10.0 Tf 66.0 261.7 Td (logs it against its metadata the same way as the 11:30 capture, and 'python -m check --all' picks) Tj ET
+BT /F1 10.0 Tf 66.0 248.1 Td (it up automatically. The interesting question is whether the handover cost packets - the metadata) Tj ET
+BT /F1 10.0 Tf 66.0 234.5 Td (suggests the listener went deaf for a moment when en0 disappeared.) Tj ET
+BT /F1 10.0 Tf 56.0 220.9 Td () Tj ET
+BT /F2 10.5 Tf 56.0 205.3 Td (2. 202.241.206.201 - now identified, before only by hostname) Tj ET
+BT /F1 10.0 Tf 66.0 191.2 Td (This was the one loose end in the evidence chain: the ad host was named from the TLS SNI in the) Tj ET
+BT /F1 10.0 Tf 66.0 177.6 Td (capture, never from the address itself. Looked up today, so the two now agree independently:) Tj ET
+BT /F1 9.5 Tf 66.0 164.0 Td (Reverse DNS: no PTR record - the .in-addr.arpa zone answers NXDOMAIN, so the address has no name of its) Tj ET
+BT /F1 9.5 Tf 66.0 150.4 Td (own) Tj ET
+BT /F1 9.5 Tf 66.0 136.8 Td (Forward DNS: d.amoad.com still resolves to 202.241.206.201, matching the SNI in the capture) Tj ET
+BT /F1 9.5 Tf 66.0 123.2 Td (Registry: JPNIC block 202.241.206.128/25, network name JUPITER, country JP) Tj ET
+BT /F1 9.5 Tf 66.0 109.6 Td (Operator: AS4694 IDC Frontier Inc., Tokyo - the hosting provider) Tj ET
 BT /F1 8 Tf 56.0 38.0 Td (mDNSShark capture audit  -  page 4 of 5) Tj ET
 endstream
 endobj
 7 0 obj
-<< /Length 1810 >>
+<< /Length 2388 >>
 stream
-BT /F1 10.0 Tf 66.0 726.0 Td (HISTORY.md state it, and check --all compares the documents against the record. Six proofs confirm) Tj ET
-BT /F1 10.0 Tf 66.0 712.4 Td (a doctored address, ASN, hostname, registry block or a self-contradicting record is each caught) Tj ET
-BT /F1 10.0 Tf 66.0 698.8 Td (and every file restored. The check is offline on purpose; checks/ip_identity.py refreshes the) Tj ET
-BT /F1 10.0 Tf 66.0 685.2 Td (record when run by hand, and refuses to write if any lookup fails.) Tj ET
-BT /F1 10.0 Tf 56.0 671.6 Td () Tj ET
-BT /F2 10.5 Tf 56.0 656.0 Td (3. Deliberately not done) Tj ET
-BT /F1 10.0 Tf 66.0 641.9 Td (- No attempt to decrypt TLS or QUIC. The metadata reports zero decrypted records and there is no) Tj ET
-BT /F1 10.0 Tf 66.0 628.3 Td (key material in a capture; breaking it is not part of auditing one's own traffic.) Tj ET
-BT /F1 10.0 Tf 66.0 614.7 Td (- No LAN inventory. It cannot come from this capture - the mDNS listener heard only its own 150) Tj ET
-BT /F1 10.0 Tf 66.0 601.1 Td (frames - and the device offers no Wi-Fi or Bluetooth scan, so listing neighbours needs a different) Tj ET
-BT /F1 10.0 Tf 66.0 587.5 Td (tool altogether.) Tj ET
-BT /F1 10.0 Tf 66.0 573.9 Td (- No attribution to a specific app. The bundle identifier is not in the capture; only the mix of) Tj ET
-BT /F1 10.0 Tf 66.0 560.3 Td (hosts gives the shape of the ad-and-analytics stack.) Tj ET
-BT /F1 10.0 Tf 56.0 546.7 Td () Tj ET
-BT /F2 12.5 Tf 56.0 531.1 Td (Suggested next move) Tj ET
-BT /F1 10.0 Tf 56.0 514.0 Td (Share the 10:49:01Z pcap. It is the only thread where a real question is still open rather than) Tj ET
-BT /F1 10.0 Tf 56.0 500.4 Td (answered, and the tooling to check it is already written and tested.) Tj ET
+BT /F1 9.5 Tf 66.0 726.0 Td (Covering prefix: 202.241.192.0/18 is announced; the /25 itself is not announced separately) Tj ET
+BT /F1 10.0 Tf 66.0 712.4 Td (So the address is a Japanese host in a Tokyo datacentre, and AMoAd's own domain points at it. That) Tj ET
+BT /F1 10.0 Tf 66.0 698.8 Td (is a stronger claim than the SNI alone: SNI can be forged or stale, an A record cannot disagree) Tj ET
+BT /F1 10.0 Tf 66.0 685.2 Td (with itself.) Tj ET
+BT /F1 10.0 Tf 66.0 671.6 Td (Now recorded permanently: the lookup is saved in checks/ip_identity.json, both FINDINGS.md and) Tj ET
+BT /F1 10.0 Tf 66.0 658.0 Td (HISTORY.md state it, and check --all compares the documents against the record. Six proofs confirm) Tj ET
+BT /F1 10.0 Tf 66.0 644.4 Td (a doctored address, ASN, hostname, registry block or a self-contradicting record is each caught) Tj ET
+BT /F1 10.0 Tf 66.0 630.8 Td (and every file restored. The check is offline on purpose; checks/ip_identity.py refreshes the) Tj ET
+BT /F1 10.0 Tf 66.0 617.2 Td (record when run by hand, and refuses to write if any lookup fails.) Tj ET
+BT /F1 10.0 Tf 56.0 603.6 Td () Tj ET
+BT /F2 10.5 Tf 56.0 588.0 Td (3. Deliberately not done) Tj ET
+BT /F1 10.0 Tf 66.0 573.9 Td (- No attempt to decrypt TLS or QUIC. The metadata reports zero decrypted records and there is no) Tj ET
+BT /F1 10.0 Tf 66.0 560.3 Td (key material in a capture; breaking it is not part of auditing one's own traffic.) Tj ET
+BT /F1 10.0 Tf 66.0 546.7 Td (- No LAN inventory. It cannot come from this capture - the mDNS listener heard only its own 150) Tj ET
+BT /F1 10.0 Tf 66.0 533.1 Td (frames - and the device offers no Wi-Fi or Bluetooth scan, so listing neighbours needs a different) Tj ET
+BT /F1 10.0 Tf 66.0 519.5 Td (tool altogether.) Tj ET
+BT /F1 10.0 Tf 66.0 505.9 Td (- No attribution to a specific app. The bundle identifier is not in the capture; only the mix of) Tj ET
+BT /F1 10.0 Tf 66.0 492.3 Td (hosts gives the shape of the ad-and-analytics stack.) Tj ET
+BT /F1 10.0 Tf 56.0 478.7 Td () Tj ET
+BT /F2 12.5 Tf 56.0 463.1 Td (Suggested next move) Tj ET
+BT /F1 10.0 Tf 56.0 446.0 Td (Share the 10:49:01Z pcap. It is the only thread where a real question is still open rather than) Tj ET
+BT /F1 10.0 Tf 56.0 432.4 Td (answered, and the tooling to check it is already written and tested.) Tj ET
 BT /F1 8 Tf 56.0 38.0 Td (mDNSShark capture audit  -  page 5 of 5) Tj ET
 endstream
 endobj
@@ -261,18 +265,18 @@ xref
 0000000112 00000 n 
 0000000214 00000 n 
 0000004198 00000 n 
-0000007735 00000 n 
-0000012024 00000 n 
-0000017009 00000 n 
-0000018871 00000 n 
-0000019008 00000 n 
-0000019145 00000 n 
-0000019283 00000 n 
-0000019421 00000 n 
-0000019559 00000 n 
-0000019644 00000 n 
+0000007758 00000 n 
+0000012243 00000 n 
+0000016873 00000 n 
+0000019313 00000 n 
+0000019450 00000 n 
+0000019587 00000 n 
+0000019725 00000 n 
+0000019863 00000 n 
+0000020001 00000 n 
+0000020086 00000 n 
 trailer
 << /Size 15 /Root 14 0 R >>
 startxref
-19695
+20137
 %%EOF

@@ -18,6 +18,7 @@ CASES = [
     ("53 hostnames were recovered", "50 hostnames were recovered", "hostname count"),
     ("195 packets carry real kernel IDs", "150 packets carry real kernel IDs", "ipv4 id count"),
     ("54.5 MB", "50.0 MB", "size in MB"),
+    ("7 `ls.apple.com` hosts", "9 `ls.apple.com` hosts", "location host count"),
 ]
 
 

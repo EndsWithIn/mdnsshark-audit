@@ -232,9 +232,9 @@ def main():
         ("Audited every port", "140 TCP and 207 UDP ports. Zero SYNs arrive at "
          "the device, so nothing is listening. Only five privileged ports: "
          "443, 853 (DoT), 993 (IMAP), 53, 5353."),
-        ("Audited location services", "Seven Apple ls.apple.com hosts, "
-         "including the background endpoint. No GNSS data exists in an IP "
-         "capture."),
+        ("Audited location services", "7 Apple ls.apple.com hosts - a config "
+         "fetch, five GSP hosts, and the background endpoint. No GNSS data "
+         "exists in an IP capture."),
         ("Checked for Samsung", "Ten hits, all the same unanswered mDNS query "
          "for _samsungmsf. No Samsung device was present."),
         ("Identified the unknown host", "202.241.206.201 is d.amoad.com, a "
@@ -310,20 +310,24 @@ def main():
         "The catch-up PDF kept quoting '30 checks' and named none of the newer "
         "ones, long after the count was 35. The check list is described from "
         "the groups that actually run, not from memory.",
+        "FINDINGS.md called the location hosts 'four GSP edge hosts' when the "
+        "capture has five, and the PDF said 'seven Apple hosts' without saying "
+        "which seven. The count is now parsed from the reassembled hostnames "
+        "and compared, and a proof doctors it.",
     ]:
         d.bullet(t)
     d.text("", gap=2)
 
     d.h2("How to re-verify everything")
     d.text("python -m check --all", 10.5, "F2", indent=10, gap=0)
-    d.para("Runs 35 checks in seven groups. Detector tests: three synthetic "
+    d.para("Runs 36 checks in seven groups. Detector tests: three synthetic "
            "captures, one that must trigger and two that must not. Captures: a "
            "re-audit of each, plus its record count and start time against the "
            "metadata. History: one entry per capture, no duplicates, no stale "
            "metadata-only entry. History figures: every number quoted in "
-           "HISTORY.md compared with a fresh parse. Findings page: the five "
-           "figures quoted there (packets, span, size, host count, IPv4 ID "
-           "count). Host identity: all three documents - HISTORY.md, "
+           "HISTORY.md compared with a fresh parse. Findings page: the six "
+           "figures quoted there (packets, span, size, TLS host count, IPv4 ID "
+           "count, location-host count). Host identity: all three documents - HISTORY.md, "
            "FINDINGS.md and NEXT-STEPS.md - naming the ad host's address, "
            "hostname, registry block, ASN and holder, and no longer calling it "
            "unidentified. Identity guards: six proofs that doctor the documents "
