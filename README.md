@@ -2,6 +2,15 @@
 
 Analysis of the mDNSShark captures, and the scripts that produced it.
 
+**What this is.** Two packet captures taken from an iPhone on 13 Dec 2026 — one
+of them 54.5 MB, 76,452 packets over 612 s — parsed offline with the standard
+library only, to answer three questions: what the phone actually talks to, what
+it sends at an interval regular enough to be a timer, and what the capture
+cannot tell you. The headline answer is an ad SDK reconnecting to
+`d.amoad.com` every 10.9 s; the rest is in `FINDINGS.md`. Every figure quoted
+in these documents can be re-derived from the pcap, and `check.py` does exactly
+that, so nothing here is a claim you have to take on trust.
+
 **Remote:** https://github.com/EndsWithIn/mdnsshark-audit — public, branch `main`,
 `git@github.com:EndsWithIn/mdnsshark-audit.git`. Everything in this directory is
 there, including the 55.7 MB capture.
