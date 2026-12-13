@@ -86,7 +86,9 @@ Root — the things you run or read:
 `checks/` — one-off analyses, each self-contained: `ports.py` (full port
 inventory), `keepalive*.py`, `location_check.py` + `ls_apple.py` (Apple
 location service), `samsung_*.py`, `host_*.py` (the AMoAd host), `mdns_inventory.py`,
-`all_sni.py`, `tvprov.py`, `audit.py`, `inbound_check.py`, `ids.py`.
+`all_sni.py`, `tvprov.py`, `audit.py`, `inbound_check.py`, `ids.py`, and
+`port_counts.py` (the distinct TCP/UDP port counts and the sub-1024 list — the
+figures `check` holds the documents to).
 They print a report; some keep their output beside them.
 
 One file in `checks/` is different: **`ip_identity.json`** records what
