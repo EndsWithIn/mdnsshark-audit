@@ -76,8 +76,9 @@ plaintext credential material — the capture is 100% TLS/QUIC + DNS + mDNS.
 - 104901 has no pcap here, so its 9,788 packets are unverified; its meta shows an
   interface handover (en0 removed after 8 mDNS frames, listener moved to llw0,
   37 own-address refreshes, IPv4 unavailable on llw0).
-- 202.241.206.201 (380 pkt) is the only non-Apple/Google peer and is not in the
-  DNS list — unidentified.
+- 202.241.206.201 (380 pkt) was the only non-Apple/Google peer and was not in
+  the DNS list. It is now identified from its own records: see
+  "202.241.206.201 — registry and DNS identity" below.
 
 ## Samsung ↔ iOS question
 
@@ -187,8 +188,9 @@ teardown/reuse rather than refusals: the 88-byte 3-packet flows are SYN,
 SYN-ACK, RST — connection opened, nothing asked, closed.
 
 One oddity worth a name: **202.241.206.201:443 took 16 SYNs**, more than any
-other peer, yet never appeared in the DNS list. Unidentified then, and it is the
-single heaviest connect target in the capture.
+other peer, yet never appeared in the DNS list. At the time of this pass the
+peer was unnamed; it is the single heaviest connect target in the capture, and
+its records are resolved in the dedicated section below.
 
 ## 202.241.206.201 identified — and a correction to the SNI finding
 
@@ -239,6 +241,31 @@ positioning, not GPS.
 
 The 82 unresolved streams are ones that begin mid-capture, so no hello is
 present; they are not a sign of anything.
+
+## 202.241.206.201 — registry and DNS identity
+
+The name came from the TLS SNI in the capture (`d.amoad.com`, ×16). That is
+strong but single-source: SNI can be stale or never checked. The address was
+therefore looked up independently on 2026-12-13. Recorded in
+`checks/ip_identity.json`; `python -m check --all` compares the two documents
+against that record, so neither can drift from it silently.
+
+| lookup | result |
+|---|---|
+| reverse DNS (PTR) | **NXDOMAIN** — no PTR record, so the address has no name of its own. The zone is served by ns01.idc.jp |
+| forward DNS | `d.amoad.com` A → **202.241.206.201**, i.e. the SNI in the capture resolves to this address |
+| JPNIC / APNIC RDAP | block **202.241.206.128/25**, netname **JUPITER**, country JP, last changed 2015-01-28 |
+| RIPE routing | **AS4694 IDC Frontier Inc.**, announced prefix 202.241.192.0/18 (the /25 is not announced separately) |
+| ipinfo | city **Tokyo**, org AS4694 IDC Frontier Inc. |
+
+So the peer is a Japanese host in a Tokyo datacentre, operated by IDC Frontier,
+with AMoAd's own domain pointing at it. The identity now rests on two
+independent routes — the certificate-bearing hostname in the capture, and the
+address's own DNS and registry records — rather than one.
+
+The absence of a PTR is itself ordinary: ad and CDN hosts are rarely given
+one, and several other peers in this capture (all the Apple/Google edges) share
+that. It is not evidence of anything.
 
 ## Capture log (auto)
 

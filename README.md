@@ -52,12 +52,21 @@ Root — the things you run or read:
 | `prove_findings.py` | doctors FINDINGS.md figures, shows the check catches each, restores it |
 | `prove_red.py` | doctors HISTORY.md, shows the verifier fails, restores it |
 | `prove_meta.py` | truncates and inflates a capture copy, shows the check bites |
+| `prove_identity.py` | doctors the host identity in the docs and the record, shows each is caught, restores both |
 
 `checks/` — one-off analyses, each self-contained: `ports.py` (full port
 inventory), `keepalive*.py`, `location_check.py` + `ls_apple.py` (Apple
 location service), `samsung_*.py`, `host_*.py` (the AMoAd host), `mdns_inventory.py`,
 `all_sni.py`, `tvprov.py`, `audit.py`, `inbound_check.py`, `ids.py`.
 They print a report; some keep their output beside them.
+
+One file in `checks/` is different: **`ip_identity.json`** records what
+`202.241.206.201`'s own DNS and registry entries say, and `check --all` compares
+both documents against it. **`ip_identity.py`** is the only script here that
+uses the network — run it by hand (`python checks/ip_identity.py --dry-run`)
+to see whether the identity still holds; it rewrites the json only if every
+lookup succeeded. The check itself stays offline, so it cannot change its
+answer with the weather.
 
 ## Running
 
@@ -73,6 +82,10 @@ python tests/test_cadence.py    # -> all three pass
 python tests/test_verify.py     # -> verifier catches drift
 python tests/prove_red.py       # -> drift reported, file restored
 python tests/prove_meta.py      # -> the cross-check bites
+python tests/prove_identity.py  # -> a drifted identity is caught
+
+# is the host identity still what the record says? (needs the network)
+python checks/ip_identity.py --dry-run
 ```
 
 The checks are read-only. `logcapture.py` is the only thing that writes

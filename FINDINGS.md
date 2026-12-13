@@ -15,7 +15,9 @@ pcap**, so nothing in it is verified beyond what its meta states.
 ## The four things worth knowing
 
 **1. An ad SDK is polling on a fixed clock.** `d.amoad.com` (AMoAd, a Japanese
-mobile ad network, `202.241.206.201`) is reconnected every **10.9 s ±0.2 s**,
+mobile ad network, `202.241.206.201` — a Tokyo host in AS4694 IDC Frontier,
+confirmed from the address's own DNS and registry records, not just the SNI)
+is reconnected every **10.9 s ±0.2 s**,
 16 times over 163 s (173 s from first packet to last). Each connection uploads
 an identical ~1,460 B request and pulls 4–9 KB. This is the single heaviest connect target in the
 capture. It is an SDK inside an app, not system behaviour — and on a metered

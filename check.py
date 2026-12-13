@@ -21,6 +21,7 @@ import cadence          # noqa: E402
 import logcapture       # noqa: E402
 import test_cadence     # noqa: E402
 import test_verify      # noqa: E402
+import prove_identity   # noqa: E402
 import verify_history   # noqa: E402
 
 OK, BAD = "pass", "FAIL"
@@ -262,6 +263,69 @@ def check_findings():
             m.group(1), shown))
 
 
+IDENTITY_RECORD = os.path.join(ROOT, "checks", "ip_identity.json")
+
+
+def check_identity():
+    """202.241.206.201 is named in two documents. Both must still agree with the
+    recorded lookup in checks/ip_identity.json.
+
+    Deliberately offline: the record is a snapshot, and a check that needs the
+    internet would fail on a plane and change its answer with the weather. Use
+    checks/ip_identity.py by hand to refresh the snapshot, then this re-checks
+    the documents against it.
+    """
+    print("\n== host identity")
+    if not os.path.exists(IDENTITY_RECORD):
+        record("identity", "record exists", False, "missing %s" % os.path.relpath(
+            IDENTITY_RECORD, ROOT))
+        return
+    try:
+        rec = json.load(open(IDENTITY_RECORD))
+    except Exception as e:
+        record("identity", "record readable", False, "%r" % (e,))
+        return
+    ip = rec.get("ip", "")
+    host = (rec.get("forwardDns") or {}).get("name", "")
+    fwd = (rec.get("forwardDns") or {}).get("value", "")
+    block = (rec.get("registry") or {}).get("block", "")
+    asn = (rec.get("routing") or {}).get("asn", "")
+    holder = (rec.get("routing") or {}).get("holder", "")
+    for label, val in [("ip", ip), ("hostname", host), ("forward A", fwd),
+                       ("registry block", block), ("asn", asn), ("holder", holder)]:
+        if not val:
+            record("identity", "record has " + label, False, "empty")
+            return
+    # the forward record must agree with itself
+    record("identity", "forward DNS agrees with the address", fwd == ip,
+           "%s -> %s" % (host, fwd))
+
+    docs = {}
+    for name in ("HISTORY.md", "FINDINGS.md"):
+        path = os.path.join(ROOT, name)
+        docs[name] = open(path).read() if os.path.exists(path) else ""
+        if not docs[name]:
+            record("identity", name + " present", False, "missing")
+    # What each document must state. The working log carries the full evidence;
+    # the one-page answer carries only the identity a reader needs.
+    REQUIRED = {
+        "HISTORY.md": [("address", ip), ("hostname", host), ("registry block", block),
+                       ("asn", asn), ("holder", holder.split()[0])],
+        "FINDINGS.md": [("address", ip), ("hostname", host),
+                        ("asn", asn), ("holder", holder.split()[0])],
+    }
+    for name, text in docs.items():
+        if not text:
+            continue
+        for label, val in REQUIRED[name]:
+            record("identity", "%s names %s" % (name, label), val in text,
+                   val if val in text else "%s missing from the file" % val)
+        # a document that still calls this peer unidentified is stale
+        stale = "unidentified" in text.lower()
+        record("identity", "%s no longer calls it unidentified" % name, not stale,
+               "says unidentified" if stale else "")
+
+
 def main(argv):
     args = argv[1:]
     deep = "--all" in args
@@ -276,6 +340,24 @@ def main(argv):
     check_history()
     check_claims()
     check_findings()
+    check_identity()
+    if deep:
+        check_identity_guards()
+
+
+def check_identity_guards():
+    """Do the identity checks actually fail when a document drifts? Runs the
+    proofs, which doctor a file and restore it byte for byte."""
+    print("\n== identity guards")
+    import contextlib
+    import io
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = prove_identity.main()
+    lines = [ln for ln in buf.getvalue().splitlines() if ln.startswith("[")]
+    record("identity", "proofs: a drifted document is caught", rc == 0,
+           "%d/%d proofs passed" % (
+               sum(1 for ln in lines if ln.startswith("[pass]")), len(lines)))
     failed = [r for r in results if not r[2]]
     print("\n%d checks, %d failed" % (len(results), len(failed)))
     if failed:

@@ -1,0 +1,31 @@
+{
+  "_comment": "Recorded identity of 202.241.206.201, the one non-Apple/Google peer in the 11:30 capture. Written by checks/ip_identity.py, which is the only thing here that touches the network (manual, not part of check --all). check.py compares these values against HISTORY.md and FINDINGS.md, so a doc edit that contradicts the record fails the check.",
+  "ip": "202.241.206.201",
+  "queriedAt": "2026-12-13",
+  "reverseDns": {
+    "status": "NXDOMAIN",
+    "detail": "201.206.241.202.in-addr.arpa returns RCODE 3; the .in-addr.arpa zone is served by ns01.idc.jp, so the address has no PTR record of its own"
+  },
+  "forwardDns": {
+    "name": "d.amoad.com",
+    "type": "A",
+    "value": "202.241.206.201",
+    "detail": "the SNI seen in the capture resolves to this address, which confirms the hostname independently of the SNI"
+  },
+  "registry": {
+    "source": "JPNIC via APNIC RDAP",
+    "block": "202.241.206.128/25",
+    "netname": "JUPITER",
+    "country": "JP",
+    "lastChanged": "2015-01-28",
+    "detail": "PTR zone served by ns01.idc.jp / dns-support.idc.jp, consistent with an IDC Frontier customer allocation"
+  },
+  "routing": {
+    "announcedPrefix": "202.241.192.0/18",
+    "asn": "AS4694",
+    "holder": "IDC Frontier Inc.",
+    "city": "Tokyo",
+    "detail": "the /25 is not announced separately; it is covered by 202.241.192.0/18"
+  },
+  "conclusion": "A Japanese host in a Tokyo datacentre operated by IDC Frontier, with AMoAd's own d.amoad.com pointing at it. Two independent routes to the same identity: the TLS SNI in the capture, and the address's own records."
+}
