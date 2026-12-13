@@ -205,6 +205,63 @@ def check_claims():
            tail[-1] if tail else "")
 
 
+# Each figure FINDINGS.md asserts is found by pattern, not by literal text, so a
+# changed number is reported as a wrong number rather than a missing sentence.
+# (label, regex with one number group, claim key, tolerance)
+FINDINGS_CLAIMS = [
+    ("packet count", r"([\d,]+) packets /", "frames", 0),
+    ("capture span", r"packets / ([\d,.]+) s", "span", 1),
+    ("size in MB", r"([\d.]+) MB", "bytes_mb", 0.05),
+    ("hostname count", r"([\d,]+) hostnames were recovered", "tls_hosts", 0),
+    ("ipv4 id count", r"([\d,]+) packets carry real kernel IDs", "v4_id_nonzero", 0),
+]
+
+
+def check_findings():
+    """FINDINGS.md is the front page, so the numbers it quotes must still be
+    true of the capture. Only quantified claims are checked; prose such as
+    'no inbound SYN' is evidenced in HISTORY.md."""
+    print("\n== findings page")
+    path = os.path.join(ROOT, "FINDINGS.md")
+    if not os.path.exists(path):
+        record("findings", "FINDINGS.md exists", False, "missing")
+        return
+    text = open(path).read()
+    caps = captures()
+    if not caps:
+        record("findings", "a capture to check against", False, "no pcap")
+        return
+    try:
+        summary = logcapture.summarise(caps[0])
+    except Exception as e:
+        record("findings", "capture readable", False, "%r" % (e,))
+        return
+    s = summary["stats"]
+    actual = {
+        "frames": s["frames"],
+        "span": round(summary["span"]),
+        "bytes_mb": s["bytes"] / 1e6,
+        "tls_hosts": s.get("tls_hosts", 0),
+        "v4_id_nonzero": s.get("v4_id_nonzero", 0),
+    }
+    import re as _re
+    for label, pattern, key, tol in FINDINGS_CLAIMS:
+        m = _re.search(pattern, text)
+        if not m:
+            record("findings", label, False, "not stated on the page")
+            continue
+        try:
+            want = float(m.group(1).replace(",", ""))
+        except ValueError:
+            record("findings", label, False, "unreadable figure %r" % m.group(1))
+            continue
+        got = actual[key]
+        ok = abs(got - want) <= (tol or 0.5)
+        shown = ("%.1f" % got) if key == "bytes_mb" else "%d" % got
+        record("findings", label, ok, "page says %s, parsed %s" % (
+            m.group(1), shown))
+
+
 def main(argv):
     args = argv[1:]
     deep = "--all" in args
@@ -218,6 +275,7 @@ def main(argv):
     check_captures(paths, deep=deep)
     check_history()
     check_claims()
+    check_findings()
     failed = [r for r in results if not r[2]]
     print("\n%d checks, %d failed" % (len(results), len(failed)))
     if failed:

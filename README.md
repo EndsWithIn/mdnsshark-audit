@@ -49,6 +49,7 @@ Root — the things you run or read:
 | `test_cadence.py` | the cadence thresholds, against synthetic captures |
 | `test_verify.py` | the figure verifier, against doctored entries |
 | `test_logcapture.py` | the logger: one entry per capture, no duplicate on re-run |
+| `prove_findings.py` | doctors FINDINGS.md figures, shows the check catches each, restores it |
 | `prove_red.py` | doctors HISTORY.md, shows the verifier fails, restores it |
 | `prove_meta.py` | truncates and inflates a capture copy, shows the check bites |
 
