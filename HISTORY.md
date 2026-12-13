@@ -190,6 +190,56 @@ One oddity worth a name: **202.241.206.201:443 took 16 SYNs**, more than any
 other peer, yet never appeared in the DNS list. Unidentified then, and it is the
 single heaviest connect target in the capture.
 
+## 202.241.206.201 identified — and a correction to the SNI finding
+
+**This is d.amoad.com, AMoAd, a Japanese mobile ad network** (Shibuya, founded
+2011; SDKs for iOS and Android). Nothing sinister: it is an ad SDK in an app on
+the phone. But the shape of the traffic is textbook mobile advertising:
+
+- 16 connections to the same IP:443, ports 62051–62066, opened at
+  **10.7–11.1 s intervals** for 173 s straight (+429 s to +602 s of the capture).
+- Each one gets a 1,460 B upload from the device — a full 1,533-byte TLS
+  ClientHello plus an 78–80 B application record — pulls 4–9 KB down, and is
+  closed by the peer.
+- Fair, consistent cadence and identical request size: an ad request loop, not
+data transfer.
+
+### Correction: the capture does contain SNI
+
+The earlier audit (and its own meta) reported 0 SNI. That was **my parser's
+fault, not the capture's**: the ClientHello here is 1,533 bytes and spans
+several TCP segments, so scanning single segments never saw a complete hello.
+Reassembling streams recovers **53 distinct hostnames over 108 connections**:
+
+d.amoad.com ×16 · gateway.icloud.com ×8 · mzstorekit.itunes.apple.com ×7 ·
+dns.google ×5 · uslax2.icloud-content.com ×5 · inappcheck.itunes.apple.com ×4 ·
+app-analytics-services.com ×4 · firebase-settings.crashlytics.com ×3 ·
+firebaselogging-pa.googleapis.com ×3 · ocsp2.apple.com ×2 · odf.app-ads-services.com ×2 ·
+xp.apple.com ×2 · pancake.apple.com ×2 · cdn.matialabs.com ×2 ·
+ios-appmon.ui-portal.com ×2 · imap.mail.me.com ×2 · ipinfo.io ×2 ·
+bag.itunes.apple.com ×2 · api.revenuecat.com · amp-api-edge.apps.apple.com ·
+fundingchoicesmessages.google.com · pubads.g.doubleclick.net · googleads.g.doubleclick.net ·
+pagead2.googlesyndication.com · www.googletagservices.com · lh3.googleusercontent.com ·
+fonts.googleapis.com · fbs.smoot.apple.com · mesu.apple.com · pds.ess.apple.com ·
+p71-fmf.icloud.com · p44-buy.itunes.apple.com · iosapps.itunes.apple.com ·
+downloaddispatch.itunes.apple.com · configuration.ls.apple.com · gsp-ssl / gsp64-ssl /
+gspe19-ssl / gspe19-2-ssl / gspe35-ssl / gsp57-ssl-background .ls.apple.com ·
+mask.icloud.com · api.bigdatacloud.net · api-bdc.io · cloudflare.com ·
+oauth2.googleapis.com · oauthaccountmanager.googleapis.com ·
+firebaseinstallations.googleapis.com · firebase-settings.crashlytics.com.
+
+What that list actually says about the app on the phone: it carries an ad SDK
+(AMoAd), a mediation/reporting stack (app-ads-services, matialabs,
+ui-portal, doubleclick/adsense), an analytics and crash reporter
+(app-analytics-services, crashlytics, Firebase, Google), a subscription layer
+(RevenueCat), and a big-data geolocation pair (**ipinfo.io,
+api.bigdatacloud.net**) alongside Apple's own location services. The
+`ipinfo.io` and `bigdatacloud` hits are IP-geolocation lookups — network
+positioning, not GPS.
+
+The 82 unresolved streams are ones that begin mid-capture, so no hello is
+present; they are not a sign of anything.
+
 ## Capture log (auto)
 
 Written by logcapture.py; one entry per capture, newest last.
