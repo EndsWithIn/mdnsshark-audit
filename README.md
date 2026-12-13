@@ -3,6 +3,17 @@
 Analysis of the mDNSShark captures, and the scripts that produced it.
 Read `HISTORY.md` for the findings.
 
+**Is everything still true?**
+
+```
+python -m check --all
+```
+
+One command: re-tests the detector, re-audits each capture, cross-checks it
+against its metadata, and verifies every figure in `HISTORY.md` still matches a
+fresh parse. Read-only, exits nonzero on any problem — `all clear` means the
+analysis in this repository is sound.
+
 ## Layout
 
 Root — the things you run or read:
@@ -34,8 +45,8 @@ They print a report; some keep their output beside them.
 ## Running
 
 ```
-python -m check              # detector tests + cadence + history + figures
-python -m check --all        # also re-audit each capture and check its meta
+python -m check --all        # the full sweep: "is everything still true?"
+python -m check              # the fast version: skips the per-capture re-audit
 python logcapture.py         # log any new capture into HISTORY.md
 python cadence.py -v         # what is reconnecting, and what was ignored
 python -m verify_history     # is HISTORY.md still true?
