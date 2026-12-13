@@ -1,7 +1,9 @@
 # mDNSShark capture audit
 
 Analysis of the mDNSShark captures, and the scripts that produced it.
-Read `HISTORY.md` for the findings.
+
+- **`FINDINGS.md`** — the one-page answer. Start here.
+- `HISTORY.md` — the working log, with the evidence behind each claim.
 
 **Is everything still true?**
 
@@ -32,6 +34,7 @@ Root — the things you run or read:
 
 | file | what it is |
 |---|---|
+| `FINDINGS.md` | one page: what the capture shows and what to do about it |
 | `HISTORY.md` | the audit itself, plus an auto-written entry per capture |
 | `logcapture.py` | scans a capture and appends/refreshes its entry in HISTORY.md |
 | `cadence.py` | standalone reconnection-cadence check, prints only |
