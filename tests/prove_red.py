@@ -5,7 +5,8 @@ import io
 import os
 import sys
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+# this file lives in tests/, so the project root is one level up
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import verify_history  # noqa: E402
 

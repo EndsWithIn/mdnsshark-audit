@@ -14,9 +14,16 @@ Root — the things you run or read:
 | `cadence.py` | standalone reconnection-cadence check, prints only |
 | `check.py` | runs every check in one go (`python -m check`) |
 | `verify_history.py` | re-parses each capture, flags figures the log gets wrong |
-| `test_cadence.py`, `test_verify.py` | tests for the detector and the verifier |
-| `prove_red.py`, `prove_meta.py` | prove the verifiers fail when they should |
 | `mDNSShark-*.pcap`, `-meta.json` | the captures and their metadata |
+
+`tests/` — the checks that guard the analysis:
+
+| file | what it is |
+|---|---|
+| `test_cadence.py` | the cadence thresholds, against synthetic captures |
+| `test_verify.py` | the figure verifier, against doctored entries |
+| `prove_red.py` | doctors HISTORY.md, shows the verifier fails, restores it |
+| `prove_meta.py` | truncates and inflates a capture copy, shows the check bites |
 
 `checks/` — one-off analyses, each self-contained: `ports.py` (full port
 inventory), `keepalive*.py`, `location_check.py` + `ls_apple.py` (Apple
@@ -32,10 +39,17 @@ python -m check --all        # also re-audit each capture and check its meta
 python logcapture.py         # log any new capture into HISTORY.md
 python cadence.py -v         # what is reconnecting, and what was ignored
 python -m verify_history     # is HISTORY.md still true?
+
+# the guards, individually
+python tests/test_cadence.py    # -> all three pass
+python tests/test_verify.py     # -> verifier catches drift
+python tests/prove_red.py       # -> drift reported, file restored
+python tests/prove_meta.py      # -> the cross-check bites
 ```
 
 The checks are read-only. `logcapture.py` is the only thing that writes
 `HISTORY.md`, and it replaces a capture's entry rather than appending a second.
 
 Requires only the Python standard library. The scripts expect to be run from
-the project root, where the captures are.
+the project root, where the captures are; each one finds the root from its own
+location, so the working directory only matters for where output lands.

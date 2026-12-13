@@ -4,7 +4,8 @@ import os
 import shutil
 import sys
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+# this file lives in tests/, so the project root is one level up
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import check  # noqa: E402
 import logcapture  # noqa: E402
