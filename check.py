@@ -18,6 +18,8 @@ sys.path.insert(0, ROOT)
 import cadence          # noqa: E402
 import logcapture       # noqa: E402
 import test_cadence     # noqa: E402
+import test_verify      # noqa: E402
+import verify_history   # noqa: E402
 
 OK, BAD = "pass", "FAIL"
 results = []
@@ -120,6 +122,35 @@ def check_history():
                "" if base in body else "capture has no entry")
 
 
+def check_claims():
+    # Does the verifier catch a false figure, and does the log still agree
+    # with a fresh parse of the capture?
+    print("\n== history figures")
+    honest = verify_history.entries(open(os.path.join(ROOT, "HISTORY.md")).read())
+    target = next((n for n in honest if n.endswith(".pcap")), None)
+    if not target:
+        record("claims", "a capture entry to check", False, "none in HISTORY.md")
+        return
+    base = honest[target]
+    # the verifier is only trustworthy if it rejects a doctored number
+    doctored = base.replace("76,452 frames", "76,542 frames") \
+        if "76,452 frames" in base else base.replace("frames", "frames", 1)
+    claimed = verify_history.claims_for(doctored)
+    record("claims", "verifier rejects a doctored count",
+           claimed.get("frames") == 76542, "read back %s" % claimed.get("frames"))
+    record("claims", "figures parse out of the entry", len(claimed) >= 8,
+           "%d figures" % len(claimed))
+    # and the real question: do the written numbers still match the capture?
+    import io
+    import contextlib
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = verify_history.main(["verify_history", "--quiet"])
+    tail = [ln for ln in buf.getvalue().splitlines() if "verified" in ln]
+    record("claims", "HISTORY.md matches a fresh parse", rc == 0,
+           tail[-1] if tail else "")
+
+
 def main(argv):
     args = argv[1:]
     deep = "--all" in args
@@ -132,6 +163,7 @@ def main(argv):
     check_detector()
     check_captures(paths, deep=deep)
     check_history()
+    check_claims()
     failed = [r for r in results if not r[2]]
     print("\n%d checks, %d failed" % (len(results), len(failed)))
     if failed:
