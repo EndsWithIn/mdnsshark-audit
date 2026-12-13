@@ -600,7 +600,8 @@ def _scan(folder, skip):
         low = name.lower()
         if os.path.isdir(p):
             continue
-        if low.endswith(EXTS) or (low.endswith("-meta.json") and "mdns" in low):
+        # a capture, or the mDNSShark metadata that goes beside one
+        if low.endswith(EXTS) or low.endswith("-meta.json"):
             out.append(p)
     return out
 
@@ -611,9 +612,18 @@ def main(argv):
     ledger = _load_ledger()
     files = _candidates(only, {os.path.basename(HISTORY), "audit-report.txt"})
 
-    # a meta with no pcap is still worth a line; a pcap supersedes its meta
+    # a meta with no pcap is worth a line of its own; a meta whose pcap is
+    # here is already carried by that pcap's entry, so it is not logged again
     pcaps = [f for f in files if f.lower().endswith(EXTS)]
-    metas = [f for f in files if f not in pcaps]
+    pcap_stems = {os.path.splitext(f)[0] for f in pcaps}
+    metas = []
+    for f in files:
+        if f in pcaps:
+            continue
+        stem = f[:-len("-meta.json")] if f.endswith("-meta.json") else None
+        if stem and stem in pcap_stems:
+            continue                      # superseded by its own pcap entry
+        metas.append(f)
     entries, logged, skipped = [], [], []
 
     for p in sorted(pcaps) + sorted(metas):
@@ -678,8 +688,21 @@ def main(argv):
         if title not in existing:
             order.append(title)
         existing[title] = e + "\n"
+    # drop entries that a pcap entry now carries (an older run logged the meta
+    # separately before a pcap was paired with it)
+    dropped = 0
+    for title in list(existing):
+        name = title.rsplit("— ", 1)[-1].strip()
+        if name.endswith("-meta.json"):
+            stem = name[:-len("-meta.json")]
+            if any(os.path.splitext(os.path.basename(f))[0] == stem for f in pcaps):
+                del existing[title]
+                order.remove(title)
+                dropped += 1
     open(HISTORY, "w").write(
         head + "\n" + "\n".join(existing[t] for t in order).rstrip() + "\n")
+    if dropped:
+        print("removed %d entry that its pcap now carries" % dropped)
     json.dump(ledger, open(LEDGER, "w"), indent=2, sort_keys=True)
     print("logged %d capture(s): %s" % (len(logged), ", ".join(logged)))
     if skipped:

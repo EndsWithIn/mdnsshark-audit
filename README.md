@@ -14,6 +14,18 @@ against its metadata, and verifies every figure in `HISTORY.md` still matches a
 fresh parse. Read-only, exits nonzero on any problem — `all clear` means the
 analysis in this repository is sound.
 
+## What is verified, and what is not
+
+| capture | status |
+|---|---|
+| `mDNSShark-2026-12-13-113027` | **verified** — 76,452 records read, matching its meta; every figure in HISTORY.md checked against a fresh parse |
+| `mDNSShark-2026-12-13-104901` | **unverified** — metadata only, the `.pcap` was never shared (9,788 packets, 8 mDNS frames, one interface handover: `en0` went away, listener moved to `llw0`) |
+
+Nothing in HISTORY.md about the 10:49 run is inferred beyond what its meta states,
+and `check` reports it as metadata-only rather than passing it silently. If the
+pcap turns up, drop it beside the meta and run `python logcapture.py` then
+`python -m check --all`.
+
 ## Layout
 
 Root — the things you run or read:
@@ -33,6 +45,7 @@ Root — the things you run or read:
 |---|---|
 | `test_cadence.py` | the cadence thresholds, against synthetic captures |
 | `test_verify.py` | the figure verifier, against doctored entries |
+| `test_logcapture.py` | the logger: one entry per capture, no duplicate on re-run |
 | `prove_red.py` | doctors HISTORY.md, shows the verifier fails, restores it |
 | `prove_meta.py` | truncates and inflates a capture copy, shows the check bites |
 
