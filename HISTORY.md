@@ -78,3 +78,55 @@ plaintext credential material — the capture is 100% TLS/QUIC + DNS + mDNS.
   37 own-address refreshes, IPv4 unavailable on llw0).
 - 202.241.206.201 (380 pkt) is the only non-Apple/Google peer and is not in the
   DNS list — unidentified.
+
+## Samsung ↔ iOS question
+
+Scanned all 76,452 frames for Samsung/Tizen/AllShare/SmartThings markers and for
+the continuity services a cross-platform handoff would need.
+
+- 10 matches, every one the same string: `_samsungmsf`, and every one inside a
+  mDNS PTR **question** sent by 192.168.1.78 to 224.0.0.251 — it appears in the
+  `_services._dns-sd._udp.local` browse list beside `_smoip`, `_viziocast`,
+  `_philipstv`, `_roku`, `_rsp`, `_musc`, `_wled`, `_peloton`, `_hwenergy`.
+  Class field is 0x8001, i.e. the QU (unicast-response) bit — a query.
+- No answer record, no SRV target, no device name, no Tizen error page, no
+  IP outside the Apple/Google edges ever carried the string.
+- The one literal byte hit at +302 s (`msf\x00`) is random ciphertext inside a
+  QUIC datagram to 17.248.193.63:443 — not protocol text.
+- Continuity names present are all query entries too: _airplay, _raop,
+  _companion-link, _continuity, _handoff, _googlecast, _mediaremotetv,
+  _home-sharing — none answered.
+
+Conclusion: the device **looked for** Samsung gear (its browse list is a
+universal TV/streaming sweep), and found none. There is no Samsung device in
+this capture, no Samsung→iOS pairing, no photo share, no SmartThings traffic.
+An empty result, and the capture is honest about it.
+
+## Capture log (auto)
+
+Written by logcapture.py; one entry per capture, newest last.
+
+### 2026-12-13 19:30:27Z — mDNSShark-2026-12-13-113027.pcap
+- 76,452 frames / 54,498,175 bytes / 612 s; link types 101
+- mix: UDP 60,123 · TCP 16,167 · ICMP 162 · DNS 58 · MDNS 150 · QUIC 59,908 · NTP 6 · SSDP 1 · SYN 274 · RST 124
+- local: 100.64.0.1 (46,323,280, 95 peers), fe80::68:1189:3ae1:1f78 (24,051, 1 peers), 192.168.1.78 (22,551, 1 peers)
+- busiest remote: 17.248.193.63 12,487,689, 17.248.193.5 11,839,550, 17.248.193.22 7,378,541, 17.248.193.71 4,142,590, 17.248.193.4 2,651,090, 17.248.193.2 2,240,268
+- dns: _dns.resolver.arpa, b._dns-sd._udp.0.0.64.100.in-addr.arpa, b._dns-sd._udp.0.1.168.192.in-addr.arpa, db._dns-sd._udp.0.0.64.100.in-addr.arpa, db._dns-sd._udp.0.1.168.192.in-addr.arpa, dns.google, lb._dns-sd._udp.0.0.64.100.in-addr.arpa, lb._dns-sd._udp.0.1.168.192.in-addr.arpa, mask.apple-dns.net, mask.icloud.com (+5 more)
+- mdns: 191 names over 150 frames
+- integrity: ipv4 csum 76,377 ok / 0 bad · ipv4 id nonzero in 195 · fragments 0 · ttl 64×76,207, 255×150, 2×5
+- meta: totalPackets 76452 · rawPackets 67813 · reconstructedPackets 8639 · clampedTimestamps 77 · tunnelIP 100.64.0.1 · deviceWiFiIP  · captureStart 2026-12-13T19:30:27Z · lanRouteStatus not attempted (includeAllNetworksInCapture off) · mdns 150/150 own · mdns iface en0
+- meta totalPackets 76,452 vs 76,452 frames read: consistent
+
+### 2026-12-13T18:49:01Z — mDNSShark-2026-12-13-104901-meta.json
+- no pcap for this capture, metadata only: 9,788 packets (8,747 raw + 1,041 rebuilt), 5 clamped timestamps
+- mdns: 8 frames, 8 own, iface llw0, changes 1
+  - en0 (ifindex 27): removed (interface went away)
+  - llw0 (ifindex 32): unavailable: no IPv4 address on llw0
+- tunnel 100.64.0.1 · lan not attempted (includeAllNetworksInCapture off) · decrypted 0
+
+### 2026-12-13T19:30:27Z — mDNSShark-2026-12-13-113027-meta.json
+- no pcap for this capture, metadata only: 76,452 packets (67,813 raw + 8,639 rebuilt), 77 clamped timestamps
+- mdns: 150 frames, 150 own, iface en0, changes 0
+  - en0 (ifindex 27): listening on en0 (ifindex 27)
+  - llw0 (ifindex 32): unavailable: no IPv4 address on llw0
+- tunnel 100.64.0.1 · lan not attempted (includeAllNetworksInCapture off) · decrypted 0
