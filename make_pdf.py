@@ -179,6 +179,24 @@ def main():
            "against the capture.")
     d.text("", gap=2)
 
+    d.h2("How to read this repository")
+    for t in [
+        "FINDINGS.md first - the whole result in a few pages, findings ranked "
+        "by weight.",
+        "Then this PDF, if you want it offline or to pass on. It is generated "
+        "from the markdown by make_pdf.py.",
+        "Then HISTORY.md - every claim with the evidence behind it, including "
+        "the two corrections made along the way: the SNI count that was wrong, "
+        "and the ad host that was first left unnamed.",
+        "Then NEXT-STEPS.md - what is still open and what is deliberately out "
+        "of reach, so a gap is not mistaken for a negative result.",
+        "The scripts last: check.py re-derives every figure, checks/ holds the "
+        "one-off analyses behind each finding, tests/ holds the proofs that "
+        "the checks actually bite.",
+    ]:
+        d.bullet(t)
+    d.text("", gap=2)
+
     d.h2("The captures")
     d.text("Capture 1, 11:30:27Z - verified", 10.5, "F2", indent=10, gap=0)
     d.para("76,452 packets, 612 s, 54.5 MB. Device: 100.64.0.1 on the CGNAT "
