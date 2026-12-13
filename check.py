@@ -8,6 +8,7 @@ Nothing here writes to HISTORY.md or the ledger: this is a check, not a log.
 Exit status is 0 only when every check passed.
 """
 import glob
+import json
 import os
 import sys
 import time
@@ -97,6 +98,58 @@ def check_captures(paths, deep=False):
                            logcapture._n(s.get("v4_csum_bad", 0)), time.time() - t0))
             except Exception as e:
                 record("captures", name + " audit", False, "cannot audit: %r" % (e,))
+            check_meta(p)
+
+
+def check_meta(pcap_path):
+    """Does the capture still hold what its own metadata file says it does?
+    A replaced or truncated pcap has fewer records than the meta claims, and a
+    substituted file can have more."""
+    name = os.path.basename(pcap_path)
+    meta_path = logcapture._meta_for(pcap_path)
+    if not meta_path:
+        record("captures", name + " vs meta", True, "no meta file, nothing to compare")
+        return
+    try:
+        meta = json.load(open(meta_path))
+    except Exception as e:
+        record("captures", name + " vs meta", False, "meta unreadable: %r" % (e,))
+        return
+    claimed = meta.get("totalPackets")
+    if not claimed:
+        record("captures", name + " vs meta", False, "meta has no totalPackets")
+        return
+    try:
+        records = 0
+        truncated = False
+        for _ts, _lt, _pkt in logcapture.frames(pcap_path):
+            records += 1
+        # the reader stops quietly at a cut-off record, so compare sizes too
+        truncated = records < claimed
+    except Exception as e:
+        record("captures", name + " vs meta", False, "cannot read records: %r" % (e,))
+        return
+    ok = records == claimed
+    record("captures", name + " vs meta", ok,
+           "%s records vs meta totalPackets %s%s" % (
+               logcapture._n(records), logcapture._n(claimed),
+               "" if ok else (" — %s missing" % logcapture._n(claimed - records)
+                              if records < claimed else " — file holds extras")))
+    # the start time is the other cheap fingerprint
+    start = meta.get("captureStart")
+    if start:
+        try:
+            want = int(logcapture.datetime.strptime(
+                start, "%Y-%m-%dT%H:%M:%SZ").replace(
+                    tzinfo=logcapture.timezone.utc).timestamp())
+            first = None
+            for ts, _lt, _pkt in logcapture.frames(pcap_path):
+                first = ts if first is None else min(first, ts)
+            drift = None if first is None else abs(int(first) - want)
+            record("captures", name + " start time", drift is not None and drift <= 1,
+                   "meta %s, first record %s" % (start, int(first) if first else "?"))
+        except Exception as e:
+            record("captures", name + " start time", False, "cannot compare: %r" % (e,))
 
 
 def check_history():
