@@ -255,7 +255,6 @@ Written by logcapture.py; one entry per capture. Re-running for a capture replac
   d.amoad.com ×16, gateway.icloud.com ×8, mzstorekit.itunes.apple.com ×7, dns.google ×5, uslax2.icloud-content.com ×5, inappcheck.itunes.apple.com ×4, app-analytics-services.com ×4, firebase-settings.crashlytics.com ×3, firebaselogging-pa.googleapis.com ×3, ocsp2.apple.com ×2, odf.app-ads-services.com ×2, xp.apple.com ×2 (+41 more)
 - reconnection cadence (≥4 attempts on a steady clock):
   - 202.241.206.201 / d.amoad.com: 16 attempts every 10.9s ±0.2s over 163s (100% on-clock)
-  - 17.248.193.20 (no SNI): 4 attempts every 2.4s ±0.1s over 13s (67% on-clock)
 - integrity: ipv4 csum 76,377 ok / 0 bad · ipv4 id nonzero in 195 · fragments 0 · ttl 64×76,207, 255×150, 2×5
 - meta: totalPackets 76452 · rawPackets 67813 · reconstructedPackets 8639 · clampedTimestamps 77 · tunnelIP 100.64.0.1 · deviceWiFiIP  · captureStart 2026-12-13T19:30:27Z · lanRouteStatus not attempted (includeAllNetworksInCapture off) · mdns 150/150 own · mdns iface en0
 - meta totalPackets 76,452 vs 76,452 frames read: consistent

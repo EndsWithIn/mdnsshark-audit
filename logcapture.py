@@ -433,7 +433,7 @@ def _beacons(syns, sni, sni_start, sni_peer=None):
             continue
         near = [g for g in gaps if abs(g - med) <= max(1.0, med * 0.25)]
         share = len(near) / len(gaps)
-        if share < 0.6:
+        if share < 0.75:
             continue
         out.append({
             "peer": dst,
