@@ -2,6 +2,11 @@
 
 Counts every port that appears on either side of a packet, both directions,
 which is the figure HISTORY.md quotes. Prints only.
+
+Run it by hand to see the numbers behind two figures `check` holds the
+documents to: the 140 TCP / 207 UDP counts, and the exact list of ports below
+1024 (53, 123, 443, 853, 993). It writes nothing, so a disagreement found here
+is fixed in the documents, not here.
 """
 import collections
 import os
