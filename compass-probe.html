@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compass probe</title>
+<style>
+  body { font: 16px -apple-system, sans-serif; margin: 20px; }
+  button { font-size: 18px; padding: 14px 18px; width: 100%; }
+  .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #ddd; }
+  .k { color: #666; }
+  #log { font-family: ui-monospace, monospace; font-size: 12px; color: #888; white-space: pre-wrap; }
+  #big { font: 700 44px -apple-system, sans-serif; text-align: center; margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+  #card { text-align: center; color: #666; font-size: 15px; margin-bottom: 6px; }
+  #live { text-align: center; font: 13px ui-monospace, monospace; color: #888; margin-bottom: 8px; }
+  canvas { display: block; width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<button id="go">Enable motion &amp; compass access</button>
+<div id="out" style="margin-top:16px">
+  <div class="row"><span class="k">status</span><span id="status">not started</span></div>
+  <div class="row"><span class="k">heading (webkitCompassHeading)</span><span id="ch">-</span></div>
+  <div class="row"><span class="k">compass accuracy (°)</span><span id="ca">-</span></div>
+  <div class="row"><span class="k">alpha</span><span id="al">-</span></div>
+  <div class="row"><span class="k">beta</span><span id="be">-</span></div>
+  <div class="row"><span class="k">gamma</span><span id="ga">-</span></div>
+  <div class="row"><span class="k">absolute?</span><span id="ab">-</span></div>
+  <div class="row"><span class="k">events seen</span><span id="n">0</span></div>
+  <div class="row"><span class="k">logged rows</span><span id="rows">0</span></div>
+</div>
+<button id="reset" style="margin-top:8px;font-size:15px;padding:10px">Reset log</button>
+<div id="big">--</div>
+<div id="card">waiting</div>
+<div id="live">rate - Hz &middot; &Delta; - &middot; window - </div>
+<canvas id="rose" width="600" height="600" style="max-width:260px;margin:0 auto"></canvas>
+<canvas id="trace" width="700" height="220"></canvas>
+<div style="margin-top:16px">
+  <div class="row"><span class="k">Magnetometer API</span><span id="mag">-</span></div>
+  <div class="row"><span class="k">AmbientLightSensor API</span><span id="lux">-</span></div>
+  <div class="row"><span class="k">AbsoluteOrientationSensor</span><span id="abs">-</span></div>
+</div>
+<div id="log" style="margin-top:16px"></div>
+<canvas id="plot" width="900" height="540" style="margin-top:12px;border-top:1px solid #eee"></canvas>
+<script>
+window.probe = { samples: [], started: false, error: null, absEvent: 0, relEvent: 0, csv: [], lastCsv: 0 };
+var magnetometer = null, luxSensor = null;
+var CSV_MAX = 6000, CSV_EVERY_MS = 200;  // 5 rows/s, ~20 min of buffer
+
+function csvLine(s) {
+  return [new Date(s.t).toISOString(), s.t,
+          s.heading === null ? '' : s.heading.toFixed(3),
+          s.accuracy === null ? '' : s.accuracy,
+          s.alpha === null ? '' : s.alpha.toFixed(3),
+          s.beta === null ? '' : s.beta.toFixed(3),
+          s.gamma === null ? '' : s.gamma.toFixed(3),
+          s.absolute ? 'absolute' : 'relative'].join(',');
+}
+
+function csvText() {
+  var head = 'time_iso,time_ms,heading_deg,accuracy_deg,alpha_deg,beta_deg,gamma_deg,frame';
+  return head + '\n' + window.probe.csv.join('\n') + '\n';
+}
+
+function log(m) { document.getElementById('log').textContent += m + "\n"; }
+function set(id, v) { document.getElementById(id).textContent = v; }
+
+document.getElementById('mag').textContent = ('Magnetometer' in window) ? 'present' : 'absent';
+document.getElementById('lux').textContent = ('AmbientLightSensor' in window) ? 'present' : 'absent';
+document.getElementById('abs').textContent = ('AbsoluteOrientationSensor' in window) ? 'present' : 'absent';
+
+function record(e, absolute) {
+  var s = {
+    t: Date.now(),
+    heading: (typeof e.webkitCompassHeading === 'number') ? e.webkitCompassHeading : null,
+    accuracy: (typeof e.webkitCompassAccuracy === 'number') ? e.webkitCompassAccuracy : null,
+    alpha: e.alpha, beta: e.beta, gamma: e.gamma,
+    absolute: absolute
+  };
+  window.probe.samples.push(s);
+  if (window.probe.samples.length > 400) window.probe.samples.shift();
+  set('ch', s.heading === null ? '-' : s.heading.toFixed(2));
+  set('ca', s.accuracy === null ? '-' : s.accuracy);
+  set('al', s.alpha === null ? 'null' : s.alpha.toFixed(2));
+  set('be', s.beta === null ? 'null' : s.beta.toFixed(2));
+  set('ga', s.gamma === null ? 'null' : s.gamma.toFixed(2));
+  set('ab', absolute ? 'absolute' : 'relative');
+  set('n', window.probe.samples.length);
+
+  if (s.heading !== null && s.t - window.probe.lastCsv >= CSV_EVERY_MS) {
+    window.probe.lastCsv = s.t;
+    window.probe.csv.push(csvLine(s));
+    if (window.probe.csv.length > CSV_MAX) window.probe.csv.shift();
+    set('rows', window.probe.csv.length);
+  }
+}
+
+// --- live readout ----------------------------------------------------------
+var CARD = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+var trace = [];  // {t, h} unwrapped heading
+var startHeading = null, lastDrawn = 0;
+
+function cardinal(h) { return CARD[Math.round(((h % 360) + 360) % 360 / 22.5) % 16]; }
+
+function pushTrace(t, h) {
+  if (h === null) return;
+  if (startHeading === null) startHeading = h;
+  var prev = trace.length ? trace[trace.length - 1].h : h;
+  // unwrap: keep the trace continuous across 0/360
+  while (h - prev > 180) h -= 360;
+  while (h - prev < -180) h += 360;
+  trace.push({ t: t, h: h });
+  while (trace.length && t - trace[0].t > 12000) trace.shift();
+}
+
+function drawRose(h) {
+  var c = document.getElementById('rose');
+  if (!c || !c.getContext) return;
+  var g = c.getContext('2d'), S = c.width, R = S * 0.42, cx = S / 2, cy = S / 2;
+  g.clearRect(0, 0, S, S);
+  g.strokeStyle = '#ccc'; g.lineWidth = 2;
+  g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+  for (var a = 0; a < 360; a += 15) {
+    var rad = (a - 90) * Math.PI / 180, r1 = R * (a % 90 === 0 ? 0.86 : 0.93);
+    g.strokeStyle = a % 90 === 0 ? '#999' : '#ddd'; g.lineWidth = a % 90 === 0 ? 3 : 1;
+    g.beginPath();
+    g.moveTo(cx + Math.cos(rad) * r1, cy + Math.sin(rad) * r1);
+    g.lineTo(cx + Math.cos(rad) * R, cy + Math.sin(rad) * R);
+    g.stroke();
+  }
+  g.fillStyle = '#999'; g.font = 'bold 34px -apple-system, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  [['N', 0], ['E', 90], ['S', 180], ['W', 270]].forEach(function (p) {
+    var rad = (p[1] - 90) * Math.PI / 180;
+    g.fillText(p[0], cx + Math.cos(rad) * R * 0.7, cy + Math.sin(rad) * R * 0.7);
+  });
+  if (h !== null) {
+    var rad2 = (h - 90) * Math.PI / 180;
+    g.strokeStyle = '#e33'; g.lineWidth = 6; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(rad2) * R * 0.85, cy + Math.sin(rad2) * R * 0.85); g.stroke();
+  }
+  g.fillStyle = '#333'; g.beginPath(); g.arc(cx, cy, 9, 0, Math.PI * 2); g.fill();
+}
+
+function drawTrace() {
+  var c = document.getElementById('trace');
+  if (!c || !c.getContext || !trace.length) return;
+  var g = c.getContext('2d'), W = c.width, H = c.height, pad = 26;
+  g.clearRect(0, 0, W, H);
+  var t0 = trace[0].t, t1 = Math.max(trace[trace.length - 1].t, t0 + 1000);
+  var lo = Math.min.apply(null, trace.map(function (p) { return p.h; }));
+  var hi = Math.max.apply(null, trace.map(function (p) { return p.h; }));
+  if (hi - lo < 20) { var mid = (hi + lo) / 2; lo = mid - 10; hi = mid + 10; }
+  g.strokeStyle = '#eee'; g.lineWidth = 1;
+  for (var i = 1; i < 4; i++) {
+    var y = pad + (H - 2 * pad) * i / 4;
+    g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+  }
+  g.strokeStyle = '#e33'; g.lineWidth = 3; g.beginPath();
+  trace.forEach(function (p, i) {
+    var x = (p.t - t0) / (t1 - t0) * W;
+    var y = H - pad - (p.h - lo) / (hi - lo) * (H - 2 * pad);
+    if (i) g.lineTo(x, y); else g.moveTo(x, y);
+  });
+  g.stroke();
+  g.fillStyle = '#999'; g.font = '16px ui-monospace, monospace';
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText(lo.toFixed(1) + '\u00b0', 4, H - pad);
+  g.fillText(hi.toFixed(1) + '\u00b0', 4, pad);
+  g.fillText('-12s', 4, H - 8);
+  g.textAlign = 'right';
+  g.fillText('now', W - 4, H - 8);
+}
+
+function refresh() {
+  setTimeout(refresh, 100);
+  var now = Date.now();
+  if (now - lastDrawn < 90) return;
+  lastDrawn = now;
+  var s = window.probe.samples;
+  var last = null;
+  for (var i = s.length - 1; i >= 0; i--) if (s[i].heading !== null) { last = s[i]; break; }
+  if (!last) return;
+  pushTrace(last.t, last.heading);
+  var h = ((last.heading % 360) + 360) % 360;
+  set('big', h.toFixed(1) + '\u00b0');
+  set('card', cardinal(h));
+
+  var win = trace.filter(function (p) { return last.t - p.t <= 6000; });
+  var span = (s[s.length - 1].t - s[0].t) / 1000 || 1;
+  var delta = trace.length > 1 ? (trace[trace.length - 1].h - trace[0].h) : 0;
+  var rate = (s.length / span).toFixed(0);
+  var ws = win.length ? (Math.max.apply(null, win.map(function (p) { return p.h; })) - Math.min.apply(null, win.map(function (p) { return p.h; }))).toFixed(1) : '-1';
+  set('live', 'rate ' + rate + ' Hz \u00b7 \u0394 ' + (delta >= 0 ? '+' : '') + delta.toFixed(1) + '\u00b0 \u00b7 6s span ' + (ws === '-1' ? '-' : ws + '\u00b0'));
+  try { drawRose(h); drawTrace(); } catch (err) { log('draw: ' + err.message); }
+}
+
+function start() {
+  if (window.probe.started) return;
+  window.probe.started = true;
+  set('status', 'started');
+  setTimeout(refresh, 100);
+
+  window.addEventListener('deviceorientationabsolute', function (e) {
+    window.probe.absEvent++;
+    record(e, true);
+  }, true);
+  window.addEventListener('deviceorientation', function (e) {
+    window.probe.relEvent++;
+    record(e, false);
+  }, true);
+
+  // Try the generic sensor APIs too, in case this build has them.
+  try {
+    if ('Magnetometer' in window) {
+      magnetometer = new Magnetometer({ frequency: 10 });
+      magnetometer.addEventListener('reading', function () {
+        window.probe.mag = { x: magnetometer.x, y: magnetometer.y, z: magnetometer.z, t: Date.now() };
+      });
+      magnetometer.start();
+      log('magnetometer started');
+    }
+  } catch (err) { log('magnetometer: ' + err.message); }
+  try {
+    if ('AmbientLightSensor' in window) {
+      luxSensor = new AmbientLightSensor({ frequency: 5 });
+      luxSensor.addEventListener('reading', function () {
+        window.probe.lux = { illuminance: luxSensor.illuminance, t: Date.now() };
+      });
+      luxSensor.start();
+      log('light sensor started');
+    }
+  } catch (err) { log('light sensor: ' + err.message); }
+
+  setTimeout(function () {
+    if (window.probe.absEvent + window.probe.relEvent === 0) {
+      set('status', 'allowed but no events yet');
+    } else {
+      set('status', 'receiving');
+    }
+  }, 1500);
+}
+
+// Whole-capture plot: unwrapped heading vs elapsed time.
+window.plotPNG = function () {
+  var c = document.getElementById('plot');
+  var g = c.getContext('2d'), W = c.width, H = c.height;
+  var rows = window.probe.csv.map(function (l) {
+    var p = l.split(',');
+    return { t: parseInt(p[1], 10), h: parseFloat(p[2]) };
+  }).filter(function (r) { return !isNaN(r.h); });
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#333'; g.font = 'bold 22px -apple-system, sans-serif';
+  g.textAlign = 'left'; g.textBaseline = 'top';
+  g.fillText('Heading vs time \u00b7 ' + rows.length + ' rows', 16, 12);
+  g.textAlign = 'right'; g.textBaseline = 'top';
+  g.font = '15px ui-monospace, monospace'; g.fillStyle = '#999';
+  // legend row under the title, each entry coloured like its axis
+  g.font = '15px ui-monospace, monospace'; g.textBaseline = 'top';
+  var lx = 16, ly = 42;
+  function legend(txt, colour) {
+    g.fillStyle = colour; g.textAlign = 'left';
+    g.fillText(txt, lx, ly);
+    lx += g.measureText(txt).width + 22;
+  }
+  legend('\u2014 heading \u00b0 (left)', '#e33');
+  legend('\u2014 rate \u00b0/s (right)', '#2b7fd4');
+  legend('\u2014 seconds (bottom)', '#aaa');
+  if (rows.length < 2) { g.fillText('not enough rows', 16, 44); return c.toDataURL('image/png'); }
+  // unwrap
+  var un = [rows[0].h];
+  for (var i = 1; i < rows.length; i++) {
+    var pv = un[i - 1], h = rows[i].h;
+    while (h - pv > 180) h -= 360;
+    while (h - pv < -180) h += 360;
+    un.push(h);
+  }
+  var L = 76, R = W - 76, T = 76, B = H - 60;
+  var t0 = rows[0].t, t1 = rows[rows.length - 1].t;
+  // rotation rate in \u00b0/s: centred window, then a median pass and a moving average,
+  // so single-sample heading jitter does not show up as motion
+  var raw = [], j = 0, WIN_MS = 600;
+  for (var i2 = 0; i2 < rows.length; i2++) {
+    while (rows[j].t < rows[i2].t - WIN_MS) j++;
+    var dt = (rows[i2].t - rows[j].t) / 1000;
+    raw.push(dt > 0.3 ? (un[i2] - un[j]) / dt : 0);
+  }
+  function median(src, half) {
+    return src.map(function (_, i3) {
+      var w = src.slice(Math.max(0, i3 - half), i3 + half + 1).slice().sort(function (a, b) { return a - b; });
+      return w.length ? w[Math.floor(w.length / 2)] : 0;
+    });
+  }
+  function movingAvg(src, half) {
+    var out = [];
+    for (var i4 = 0; i4 < src.length; i4++) {
+      var a4 = Math.max(0, i4 - half), b4 = Math.min(src.length - 1, i4 + half), sum = 0;
+      for (var q = a4; q <= b4; q++) sum += src[q];
+      out.push(sum / (b4 - a4 + 1));
+    }
+    return out;
+  }
+  var rate = movingAvg(median(median(raw, 3), 3), 5);
+  var maxRate = 10;
+  rate.forEach(function (v) { if (Math.abs(v) > maxRate) maxRate = Math.abs(v); });
+  maxRate = Math.ceil(maxRate / 100) * 100;
+  var lo = Math.min.apply(null, un), hi = Math.max.apply(null, un);
+  if (hi - lo < 30) { var m = (hi + lo) / 2; lo = m - 15; hi = m + 15; }
+  // grid: every 45 degrees of unwrapped heading, plus time every 5 s
+  g.font = '15px ui-monospace, monospace';
+  var stepDeg = (hi - lo > 400) ? 90 : 45;
+  for (var d = Math.ceil(lo / stepDeg) * stepDeg; d <= hi; d += stepDeg) {
+    var y = B - (d - lo) / (hi - lo) * (B - T);
+    g.strokeStyle = ((d % 360) === 0) ? '#bbb' : '#eee';
+    g.lineWidth = ((d % 360) === 0) ? 2 : 1;
+    g.beginPath(); g.moveTo(L, y); g.lineTo(R, y); g.stroke();
+    g.fillStyle = '#e33'; g.textAlign = 'right'; g.textBaseline = 'middle';
+    g.fillText(((d % 360) + 360) % 360 + '\u00b0', L - 8, y);
+  }
+  for (var s = 0; s <= (t1 - t0) / 1000; s += 5) {
+    var x = L + (s * 1000) / (t1 - t0) * (R - L);
+    g.strokeStyle = '#f4f4f4'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x, T); g.lineTo(x, B); g.stroke();
+    g.fillStyle = '#aaa'; g.textAlign = 'center'; g.textBaseline = 'top';
+    g.fillText(s + 's', x, B + 8);
+  }
+  // rate line: light blue, own scale, zero line shared with the heading axis only when it is 0
+  var rMid = B - (B - T) / 2;
+  g.strokeStyle = '#cfe3f7'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(L, rMid); g.lineTo(R, rMid); g.stroke();
+  g.strokeStyle = '#2b7fd4'; g.lineWidth = 2; g.lineJoin = 'round';
+  g.globalAlpha = 0.85;
+  g.beginPath();
+  rows.forEach(function (r, i) {
+    var x = L + (r.t - t0) / (t1 - t0 || 1) * (R - L);
+    var y = rMid - rate[i] / maxRate * (B - T) / 2;
+    if (i) g.lineTo(x, y); else g.moveTo(x, y);
+  });
+  g.stroke();
+  g.globalAlpha = 1;
+  // right-hand axis for the rate (blue, matching its line)
+  g.strokeStyle = '#2b7fd4'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(R + 2, T); g.lineTo(R + 2, B); g.stroke();
+  g.font = '15px ui-monospace, monospace';
+  g.fillStyle = '#2b7fd4'; g.textAlign = 'left'; g.textBaseline = 'middle';
+  [1, 0.5, 0, -0.5, -1].forEach(function (f) {
+    g.fillText((f * maxRate).toFixed(0) + '\u00b0/s', R + 8, rMid - f * (B - T) / 2);
+  });
+
+  // heading line drawn last so it sits on top
+  g.strokeStyle = '#e33'; g.lineWidth = 3; g.lineJoin = 'round';
+  g.beginPath();
+  rows.forEach(function (r, i) {
+    var x = L + (r.t - t0) / (t1 - t0 || 1) * (R - L);
+    var y = B - (un[i] - lo) / (hi - lo) * (B - T);
+    if (i) g.lineTo(x, y); else g.moveTo(x, y);
+  });
+  g.stroke();
+  // summary bar under the axis, clear of both the axis and the time labels
+  var net = un[un.length - 1] - un[0];
+  g.fillStyle = '#fafafa'; g.fillRect(0, B + 26, W, H - B - 26);
+  g.fillStyle = '#666'; g.font = '16px ui-monospace, monospace';
+  g.textAlign = 'left'; g.textBaseline = 'top';
+  g.fillText('net ' + (net >= 0 ? '+' : '') + net.toFixed(1) + '\u00b0 \u00b7 ' + (net / 360).toFixed(2) +
+    ' turns \u00b7 ' + ((t1 - t0) / 1000).toFixed(1) + 's \u00b7 peak ' + maxRate.toFixed(0) + '\u00b0/s \u00b7 min ' +
+    lo.toFixed(1) + '\u00b0 max ' + hi.toFixed(1) + '\u00b0',
+    16, B + 34);
+  return c.toDataURL('image/png');
+};
+
+document.getElementById('reset').addEventListener('click', function () {
+  window.probe.csv = [];
+  window.probe.lastCsv = 0;
+  trace = [];
+  set('rows', 0);
+  log('log reset');
+});
+
+document.getElementById('go').addEventListener('click', async function () {
+  try {
+    var DOE = window.DeviceOrientationEvent;
+    if (DOE && typeof DOE.requestPermission === 'function') {
+      var res = await DOE.requestPermission();
+      log('requestPermission -> ' + res);
+      if (res !== 'granted') { set('status', 'permission ' + res); return; }
+    }
+    start();
+  } catch (err) {
+    window.probe.error = err.message;
+    set('status', 'error: ' + err.message);
+    log('error: ' + err.message);
+  }
+});
+</script>
+</body>
+</html>
