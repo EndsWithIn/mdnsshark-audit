@@ -3,6 +3,12 @@
 One page. `HISTORY.md` has the working log and the evidence for each claim;
 `python -m check --all` re-verifies all of it.
 
+**Contents** — [what was captured](#what-was-captured) ·
+[the four things worth knowing](#the-four-things-worth-knowing) ·
+[what is not here](#things-that-are-not-here) ·
+[where the metadata was wrong](#where-the-captures-own-metadata-was-wrong) ·
+[if you act on one thing](#if-you-act-on-one-thing)
+
 ## What was captured
 
 76,452 packets / 612 s (19:30:27–19:40:39 UTC), 54.5 MB, from a device on a
