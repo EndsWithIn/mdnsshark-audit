@@ -3,6 +3,21 @@
 Audited from the files in this project. Only what the captures contain; nothing
 about the device beyond them.
 
+**Contents** — [Captures on hand](#captures-on-hand) ·
+[11:30 audit](#113027-capture--audit) ·
+[disclaimer checks](#integrity-checks-against-the-captures-own-disclaimer) ·
+[the 195 IPv4 IDs](#the-195-nonzero-ipv4-ids-resolved) ·
+[cleartext secrets](#cleartext-secrets) ·
+[exposure](#exposure-assessment) ·
+[loose ends](#loose-ends) ·
+[Samsung](#samsung--ios-question) ·
+[keep-alives](#keep-alive-audit) ·
+[GPS](#gps--satellite-audit) ·
+[**full port audit**](#full-port-audit) ·
+[the SNI correction](#202241206201-identified--and-a-correction-to-the-sni-finding) ·
+[host identity](#202241206201--registry-and-dns-identity) ·
+[capture log](#capture-log-auto)
+
 ## Captures on hand
 
 | capture | packets | span (UTC) | pcap present |
