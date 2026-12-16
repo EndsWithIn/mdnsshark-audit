@@ -3,6 +3,11 @@
 What is still open in this audit, in priority order. `FINDINGS.md` is the answer,
 `HISTORY.md` the evidence; this file is only what remains.
 
+**One thing is open:** the 10:49:01Z capture arrived as metadata only — its
+`.pcap` was never shared, so nothing in it is verified. Sharing the file closes
+it; section 1 says how. Everything else below is either answerable from the
+capture we have, or deliberately out of reach.
+
 **Contents** — [1. the missing pcap](#1-the-104901z-capture-is-still-unverified) ·
 [2. what is not open](#2-nothing-else-is-open-on-the-verified-capture) ·
 [3. deliberately not done](#3-deliberately-not-done) ·
