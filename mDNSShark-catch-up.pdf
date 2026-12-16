@@ -211,7 +211,7 @@ BT /F1 8 Tf 56.0 38.0 Td (mDNSShark capture audit  -  page 4 of 5) Tj ET
 endstream
 endobj
 7 0 obj
-<< /Length 3546 >>
+<< /Length 3896 >>
 stream
 BT /F1 10.0 Tf 66.0 726.0 Td (it up automatically. The interesting question is whether the handover cost packets - the metadata) Tj ET
 BT /F1 10.0 Tf 66.0 712.4 Td (suggests the listener went deaf for a moment when en0 disappeared.) Tj ET
@@ -243,9 +243,12 @@ BT /F1 10.0 Tf 66.0 367.4 Td (tool altogether.) Tj ET
 BT /F1 10.0 Tf 66.0 353.8 Td (- No attribution to a specific app. The bundle identifier is not in the capture; only the mix of) Tj ET
 BT /F1 10.0 Tf 66.0 340.2 Td (hosts gives the shape of the ad-and-analytics stack.) Tj ET
 BT /F1 10.0 Tf 56.0 326.6 Td () Tj ET
-BT /F2 12.5 Tf 56.0 311.0 Td (Suggested next move) Tj ET
-BT /F1 10.0 Tf 56.0 293.9 Td (Share the 10:49:01Z pcap. It is the only thread where a real question is still open rather than) Tj ET
-BT /F1 10.0 Tf 56.0 280.3 Td (answered, and the tooling to check it is already written and tested.) Tj ET
+BT /F2 10.5 Tf 56.0 311.0 Td (4. If you act on one thing) Tj ET
+BT /F1 10.0 Tf 66.0 296.9 Td (The AMoAd loop: d.amoad.com reconnects every 10.9 s +/-0.2 s, 16 times over 163 s, each connection) Tj ET
+BT /F1 10.0 Tf 66.0 283.3 Td (uploading an identical ~1,460 B request for 4-9 KB back. It is the heaviest connect target in the) Tj ET
+BT /F1 10.0 Tf 66.0 269.7 Td (capture. 'python cadence.py' names it on any future capture, so a re-capture after removing the) Tj ET
+BT /F1 10.0 Tf 66.0 256.1 Td (offending app shows whether it is gone - that is the one experiment this project cannot run on its) Tj ET
+BT /F1 10.0 Tf 66.0 242.5 Td (own.) Tj ET
 BT /F1 8 Tf 56.0 38.0 Td (mDNSShark capture audit  -  page 5 of 5) Tj ET
 endstream
 endobj
@@ -280,15 +283,15 @@ xref
 0000007771 00000 n 
 0000012239 00000 n 
 0000017068 00000 n 
-0000020666 00000 n 
-0000020803 00000 n 
-0000020940 00000 n 
-0000021078 00000 n 
-0000021216 00000 n 
-0000021354 00000 n 
-0000021439 00000 n 
+0000021016 00000 n 
+0000021153 00000 n 
+0000021290 00000 n 
+0000021428 00000 n 
+0000021566 00000 n 
+0000021704 00000 n 
+0000021789 00000 n 
 trailer
 << /Size 15 /Root 14 0 R >>
 startxref
-21490
+21840
 %%EOF

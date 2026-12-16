@@ -432,10 +432,14 @@ def main():
         d.bullet(t)
     d.text("", gap=2)
 
-    d.h2("Suggested next move")
-    d.para("Share the 10:49:01Z pcap. It is the only thread where a real "
-           "question is still open rather than answered, and the tooling to "
-           "check it is already written and tested.")
+    d.text("4. If you act on one thing", 10.5, "F2", indent=0, gap=0)
+    d.para("The AMoAd loop: d.amoad.com reconnects every 10.9 s +/-0.2 s, 16 "
+           "times over 163 s, each connection uploading an identical ~1,460 B "
+           "request for 4-9 KB back. It is the heaviest connect target in the "
+           "capture. 'python cadence.py' names it on any future capture, so a "
+           "re-capture after removing the offending app shows whether it is "
+           "gone - that is the one experiment this project cannot run on its "
+           "own.", indent=10)
 
     pages = d.finish()
     size, n = write_pdf(pages)
