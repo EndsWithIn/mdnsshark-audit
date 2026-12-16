@@ -15,6 +15,13 @@ that, so nothing here is a claim you have to take on trust.
 `git@github.com:EndsWithIn/mdnsshark-audit.git`. Everything in this directory is
 there, including the 55.7 MB capture.
 
+**Inside Tester** the working copy is the project named `mdnsshark-audit-2` — a
+fresh clone made after the first project's local `main` forked from the remote;
+its three unique commits were re-applied there and the old project deleted, so
+this clone is now the only copy. Tester cannot rename a project, so the `-2`
+suffix is only a display name: the repository, branch and remote are the ones
+above.
+
 ## How to read this repository
 
 1. **`FINDINGS.md`** — the one-page answer. Start here; it is the whole result
