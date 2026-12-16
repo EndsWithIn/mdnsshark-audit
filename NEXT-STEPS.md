@@ -3,6 +3,11 @@
 What is still open in this audit, in priority order. `FINDINGS.md` is the answer,
 `HISTORY.md` the evidence; this file is only what remains.
 
+**Contents** — [1. the missing pcap](#1-the-104901z-capture-is-still-unverified) ·
+[2. what is not open](#2-nothing-else-is-open-on-the-verified-capture) ·
+[3. deliberately not done](#3-deliberately-not-done) ·
+[4. if you act on one thing](#4-if-you-act-on-one-thing)
+
 ## 1. The 10:49:01Z capture is still unverified
 
 Only its metadata was shared, so every number in it — 9,788 packets (8,747 raw

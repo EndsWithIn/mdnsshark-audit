@@ -18,6 +18,10 @@ about the device beyond them.
 [host identity](#202241206201--registry-and-dns-identity) ·
 [capture log](#capture-log-auto)
 
+All three documents (`FINDINGS.md`, `HISTORY.md`, `NEXT-STEPS.md`) open with a
+contents line, so any section is one tap away on a phone. The anchors are
+plain markdown, so they hold on GitHub and in any renderer.
+
 ## Captures on hand
 
 | capture | packets | span (UTC) | pcap present |

@@ -54,8 +54,16 @@ for port in set(tcp_ports) | set(udp_ports):
     if port < 1024:
         low[port] = tcp_ports[port] + udp_ports[port]
 
+both = set(tcp_ports) & set(udp_ports)
+union = set(tcp_ports) | set(udp_ports)
+
 print("TCP ports: %d" % len(tcp_ports))
 print("UDP ports: %d" % len(udp_ports))
+print("in both protocols: %d %s" % (len(both), sorted(both)))
+print("union, each port counted once: %d" % len(union))
+print("arithmetic: %d + %d - %d = %d" % (
+    len(tcp_ports), len(udp_ports), len(both),
+    len(tcp_ports) + len(udp_ports) - len(both)))
 print("privileged ports touched: %s" % sorted(low))
 print("\nbusiest TCP ports: %s" % ", ".join(
     "%d (%d pkts)" % kv for kv in tcp_ports.most_common(8)))
