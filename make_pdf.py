@@ -368,6 +368,13 @@ def main():
     # ---------------------------------------------------------- next steps
     d.h2("Open threads and next steps")
 
+    d.para("One thing is open: the 10:49:01Z capture arrived as metadata only - "
+           "its pcap was never shared, so nothing in it is verified. Sharing "
+           "the file closes it, as section 1 says. Everything below that is "
+           "either answered from the capture we have, or deliberately out of "
+           "reach.", indent=0)
+    d.text("", gap=2)
+
     d.text("1. The 10:49:01Z capture is still unverified", 10.5, "F2",
            indent=0, gap=0)
     d.para("Only its metadata was shared, so every number in it (9,788 "
