@@ -220,6 +220,32 @@ FINDINGS_CLAIMS = [
 ]
 
 
+def check_pdf_sections():
+    """NEXT-STEPS.md numbers its sections 1 to 4; the catch-up PDF carries the
+    same numbered sections. They drifted once (the PDF called its last one
+    'Suggested next move' and dropped the number), so the numbering is compared."""
+    print("\n== pdf sections")
+    import re as _re
+    import pdf_headings
+    ns = os.path.join(ROOT, "NEXT-STEPS.md")
+    if not os.path.exists(ns):
+        record("pdf", "NEXT-STEPS.md present", False, "missing")
+        return
+    md = [m.group(1).strip() for m in _re.finditer(
+        r"^## (\d+\. .+)$", open(ns).read(), _re.M)]
+    pdf = pdf_headings.headings()
+    record("pdf", "numbered sections found", bool(md), "%d in markdown" % len(md))
+    md_nums = [int(h.split(".", 1)[0]) for h in md]
+    pdf_nums = [int(h.split(".", 1)[0]) for h in pdf]
+    record("pdf", "same numbered sections", md_nums == pdf_nums == list(
+        range(1, len(md) + 1)),
+           "markdown %s, PDF %s" % (md_nums, pdf_nums))
+    if md and pdf:
+        same = md == pdf
+        record("pdf", "all four titles match", same,
+               "" if same else "markdown %r, PDF %r" % (md, pdf))
+
+
 def check_findings():
     """FINDINGS.md is the front page, so the numbers it quotes must still be
     true of the capture. Only quantified claims are checked; prose such as
@@ -413,12 +439,30 @@ def main(argv):
     check_history()
     check_claims()
     check_port_figures()
+    check_pdf_sections()
     check_findings()
     check_identity()
     if deep:
         check_identity_guards()
         check_port_guards()
+        check_pdf_guards()
     return summate()
+
+
+def check_pdf_guards():
+    """Does the PDF section check fail when the numbering drifts? Runs the
+    proof, which doctors the PDF and NEXT-STEPS.md in turn and restores both."""
+    print("\n== pdf guards")
+    import contextlib
+    import io
+    import prove_headings
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = prove_headings.main()
+    lines = [ln for ln in buf.getvalue().splitlines() if ln.startswith("[")]
+    record("pdf", "proofs: drifted section numbering is caught", rc == 0,
+           "%d/%d proofs passed" % (
+               sum(1 for ln in lines if ln.startswith("[pass]")), len(lines)))
 
 
 def check_port_guards():

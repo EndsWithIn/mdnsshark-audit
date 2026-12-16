@@ -320,13 +320,18 @@ def main():
         "and left NTP off the short list. Both fixed: the list is now exactly "
         "the sub-1024 ports the capture holds, and every document that names "
         "them is checked against the parse.",
+        "The PDF's next-steps section had drifted from NEXT-STEPS.md: its "
+        "last heading was 'Suggested next move' instead of '4. If you act on "
+        "one thing', and its section 2 had a different title from the "
+        "markdown's. Both aligned, and the four headings are now read out of "
+        "the PDF's own text and compared with the markdown, with proofs.",
     ]:
         d.bullet(t)
     d.text("", gap=2)
 
     d.h2("How to re-verify everything")
     d.text("python -m check --all", 10.5, "F2", indent=10, gap=0)
-    d.para("Runs 42 checks in nine groups. Detector tests: three synthetic "
+    d.para("Runs 46 checks in eleven groups. Detector tests: three synthetic "
            "captures, one that must trigger and two that must not. Captures: a "
            "re-audit of each, plus its record count and start time against the "
            "metadata. History: one entry per capture, no duplicates, no stale "
@@ -335,12 +340,16 @@ def main():
            "UDP port counts and the exact list of ports below 1024, checked "
            "wherever HISTORY.md, FINDINGS.md or this PDF states them. Findings "
            "page: the six figures quoted there (packets, span, size, TLS host "
-           "count, IPv4 ID count, location-host count). Host identity: all "
+           "count, IPv4 ID count, location-host count). PDF sections: the four "
+           "numbered headings of NEXT-STEPS.md, taken from the PDF's own text "
+           "and compared with the markdown, so the numbering and wording "
+           "cannot drift apart. Host identity: all "
            "three documents - HISTORY.md, FINDINGS.md and NEXT-STEPS.md - "
            "naming the ad host's address, hostname, registry block, ASN and "
-           "holder, and no longer calling it unidentified. Then two guard "
+           "holder, and no longer calling it unidentified. Then three guard "
            "groups: six proofs that doctor the documents and the saved record "
-           "in turn, and seven that doctor a port figure or a low-port list, "
+           "in turn, seven that doctor a port figure or a low-port list, and "
+           "six that doctor a section heading in the PDF or in NEXT-STEPS.md, "
            "each confirming the drift is caught and restoring every file byte "
            "for byte. Read-only and offline. Prints 'all clear' only when "
            "everything agrees.", indent=10)
@@ -362,6 +371,8 @@ def main():
         ("checks/ip_identity.py", "refreshes that record (the only net script)"),
         ("tests/prove_identity.py", "proves a drifted identity is caught"),
         ("tests/prove_ports.py", "proves a wrong port figure is caught"),
+        ("tests/prove_headings.py", "proves a drifted PDF section is caught"),
+        ("tests/pdf_headings.py", "reads the section headings out of the PDF"),
     ]:
         d.kv(k, v)
 
@@ -388,11 +399,19 @@ def main():
            "listener went deaf for a moment when en0 disappeared.", indent=10)
     d.text("", gap=2)
 
-    d.text("2. 202.241.206.201 - now identified, before only by hostname",
+    d.text("2. Nothing else is open on the verified capture",
            10.5, "F2", indent=0, gap=0)
-    d.para("This was the one loose end in the evidence chain: the ad host was "
-           "named from the TLS SNI in the capture, never from the address "
-           "itself. Looked up today, so the two now agree independently:", indent=10)
+    d.para("Resolved, and checkable.", indent=10)
+    d.bullet("The one non-Apple/Google peer, 202.241.206.201, is identified as "
+             "d.amoad.com / AMoAd on AS4694 IDC Frontier, Tokyo - from the "
+             "address's own PTR, forward A record and JPNIC registry, not "
+             "only from the SNI. Recorded in checks/ip_identity.json; "
+             "check --all holds both documents to it.")
+    d.bullet("The '0 SNI' error was mine, corrected: stream reassembly finds "
+             "53 hostnames over 108 connections.")
+    d.bullet("The 195 nonzero IPv4 IDs are explained: all device-originated, "
+             "all proxied packets carry 0 as the meta claims.")
+    d.para("That identity in full, from the address's own records:", indent=10)
     d.kv("Reverse DNS", "no PTR record - the .in-addr.arpa zone answers "
          "NXDOMAIN, so the address has no name of its own")
     d.kv("Forward DNS", "d.amoad.com still resolves to 202.241.206.201, "

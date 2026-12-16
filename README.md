@@ -89,6 +89,8 @@ Root — the things you run or read:
 | `prove_meta.py` | truncates and inflates a capture copy, shows the check bites |
 | `prove_identity.py` | doctors the host identity in the docs and the record, shows each is caught, restores both |
 | `prove_ports.py` | doctors the 140/207 port counts and the sub-1024 port list, shows each is caught, restores all three files |
+| `prove_headings.py` | doctors a numbered section heading in the PDF or in NEXT-STEPS.md, shows each is caught, restores both |
+| `pdf_headings.py` | reads the numbered section headings out of the PDF's text, for the check to compare |
 
 `checks/` — one-off analyses, each self-contained: `ports.py` (full port
 inventory), `keepalive*.py`, `location_check.py` + `ls_apple.py` (Apple
@@ -122,6 +124,7 @@ python tests/prove_red.py       # -> drift reported, file restored
 python tests/prove_meta.py      # -> the cross-check bites
 python tests/prove_identity.py  # -> a drifted identity is caught
 python tests/prove_ports.py     # -> a wrong port count is caught
+python tests/prove_headings.py  # -> a drifted PDF section is caught
 
 # is the host identity still what the record says? (needs the network)
 python checks/ip_identity.py --dry-run
